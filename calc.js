@@ -308,10 +308,18 @@ function jsonDaIA(txt) {
   const m = String(txt || '').match(/\{[\s\S]*\}/);
   try { return m ? JSON.parse(m[0]) : null; } catch { return null; }
 }
+// data como o StockAnalysis mostra ("Nov 30, 2026") → AAAA-MM-DD; já em AAAA-MM-DD ou dd/mm/aaaa também vale; senão ''
+function dataUS(t) {
+  const s = String(t || '').trim(), M = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  let m = s.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2}), (\d{4})$/);
+  if (m && M.includes(m[1].toLowerCase())) return `${m[3]}-${String(M.indexOf(m[1].toLowerCase()) + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+}
 // BDR: 4 letras/números + 31 a 39 (ex.: NVDC34, M1TA34, ROXO34)
 const ehBdr = t => /^[A-Z0-9]{4}3[1-9]$/.test(t);
 
 if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
   protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio,
   chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido,
-  alvoBdr, rankIA, jsonDaIA, ehBdr };
+  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS };

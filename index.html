@@ -349,13 +349,14 @@ button.linhaDrive { background:none; color:var(--tx); border-radius:0; text-alig
 /* Resumo: tela do ativo */
 [data-ativo] { cursor:pointer; }
 main { overflow-x:clip; } /* a tela que desliza não cria rolagem lateral */
-#atTopo { display:flex; flex-direction:column; align-items:center; gap:6px; margin-bottom:12px; text-align:center; }
-#atTopo .logo { width:72px; height:72px; font-size:24px; margin:0; }
-#atTopo b { font-size:20px; color:var(--tx); }
-#atValores { width:100%; font-size:15px; }
-#atValores td { padding:10px 2px; border-bottom:1px solid var(--bd); text-align:right; }
-#atValores td:first-child { text-align:left; color:var(--mut); }
-#atValores tr:last-child td { border-bottom:0; }
+#atTopo, #iaTopo { display:flex; flex-direction:column; align-items:center; gap:6px; margin-bottom:12px; text-align:center; }
+#atTopo .logo, #iaTopo .logo { width:72px; height:72px; font-size:24px; margin:0; }
+#atTopo b, #iaTopo b { font-size:20px; color:var(--tx); }
+#atValores, #iaValores { width:100%; font-size:15px; }
+#atValores td, #iaValores td { padding:10px 2px; border-bottom:1px solid var(--bd); text-align:right; }
+#atValores td:first-child, #iaValores td:first-child { text-align:left; color:var(--mut); }
+#atValores tr:last-child td, #iaValores tr:last-child td { border-bottom:0; }
+#iaAnalistas th, #iaAnalistas td { padding:6px 3px; text-align:right; vertical-align:top; } #iaAnalistas td:first-child { white-space:normal; } #iaAnalistas td:nth-child(3) { white-space:nowrap; }
 #atHist { width:100%; margin-top:6px; } #atHist th, #atHist td { padding:7px 2px; text-align:right; } #atHist th:first-child, #atHist td:first-child { text-align:left; }
 /* Ajustes: perfil no topo do menu, Editar perfil e senha */
 #ajPerfil { display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 0 16px; }
@@ -425,6 +426,19 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
     <label class="check" style="margin:0 0 8px"><input type="checkbox" id="cResAcoes"> Resumido Ações</label>
     <div id="lista"></div>
     <button class="sec exp icl ic-exportar" data-exp="carteira" id="cResExp" hidden>Exportar para Excel</button>
+  </section>
+
+  <section id="tab-iaAtivo" hidden>
+    <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b id="iaTitulo"></b></div>
+    <div class="card">
+      <div id="iaTopo"></div>
+      <table id="iaValores"></table>
+    </div>
+    <div class="card">
+      <b>Analistas</b> <span class="mut" style="font-size:12px">avaliações mais recentes</span>
+      <table class="compacto" id="iaAnalistas" style="width:100%; margin-top:6px"></table>
+      <p class="mut" style="margin:8px 0 0">Alvo R$ = alvo do analista para a ação nos EUA, convertido para a BDR pela mesma conta da tabela. O alvo médio usa todos os analistas que cobrem a empresa; aqui aparecem só as avaliações mais recentes que a página mostra. Não é recomendação de investimento.</p>
+    </div>
   </section>
 
   <section id="tab-ativo" hidden>
@@ -710,6 +724,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
         <li><b>Minhas BDRs</b>: as BDRs abertas na carteira, da mais perto do alvo (as que já passaram vêm primeiro) para a mais longe. Ideia: perto do alvo, hora de pensar em vender.</li>
         <li><b>Outras BDRs do Dash.</b>: as do Dash. que você não tem, da mais longe do alvo para a mais perto. Ideia: longe do alvo, mais espaço para subir.</li>
         <li>Fundos e ativos que não são BDR (ex.: IVVB11) ficam de fora.</li>
+        <li><b>Toque numa BDR</b> para abrir a tela dela: preço, alvo médio, preço e alvo nos EUA e a lista dos analistas mais recentes (instituição, nome, recomendação, alvo em US$ e em R$, alvo anterior e data).</li>
       </ul>
       <b>Quando busca</b>
       <ul>
@@ -719,7 +734,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       </ul>
       <b>Cuidados</b>
       <ul>
-        <li>O preço lido pode estar atrasado (a data aparece embaixo da BDR). O sinal <b>?</b> aparece quando o preço lido fica mais de 20% longe da última cotação que o app tem: confira antes de usar.</li>
+        <li>O preço lido pode estar atrasado (a data aparece na tela da BDR, ao tocar nela). O sinal <b>?</b> aparece quando o preço lido fica mais de 20% longe da última cotação que o app tem: confira antes de usar.</li>
         <li>O alvo é a média de vários bancos e muda toda semana. Não é recomendação de compra ou venda.</li>
       </ul>
     </div>
@@ -894,7 +909,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <button type="button" class="ajItem" data-aj="notas"><span class="ajNomeI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Anotações</span><span aria-hidden="true">›</span></button>
     </div>
     <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.34.0 · 01/12/2026</p>
+    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.35.0 · 01/12/2026</p>
     </div>
     <div class="ajTela" id="aj-alerta" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerta Volatilidade Cabeçalho</span></b></div>
@@ -1266,7 +1281,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
 </nav>
 
 <!-- ?v= igual à versão do app: o celular busca o calc.js novo junto com a tela nova (sem misturar com o do cache) -->
-<script src="calc.js?v=1.34.0"></script>
+<script src="calc.js?v=1.35.0"></script>
 <script>
 const KEY = 'carteira-bdr';
 const vazio = { ops: [], historico: [], precos: {}, variacao: {}, nomes: {}, indices: {}, token: '', atualizado: null,
@@ -2037,13 +2052,13 @@ $('tab-config').addEventListener('click', e => {
 });
 document.querySelectorAll('.ajSeta').forEach(b => b.onclick = () => history.back());
 // Resumo: tocar no nome do ativo abre a tela dele, no mesmo modelo das telas de Ajustes
-let ativoAberto = false, ativoScroll = 0;
+let ativoAberto = false, ativoScroll = 0, ativoBase = 'resumo', ativoTela = 'ativo'; // aba de onde veio e tela aberta
 function ativoMostra(tk, anim) {
   ativoAberto = !!tk;
-  if (tk) ativoDesenha(tk);
-  $('tab-ativo').hidden = !tk; $('tab-resumo').hidden = !!tk; $('barra').hidden = !!tk;
+  if (tk) (ativoTela === 'iaAtivo' ? iaAtivoDesenha : ativoDesenha)(tk);
+  $('tab-' + ativoTela).hidden = !tk; $('tab-' + ativoBase).hidden = !!tk; $('barra').hidden = !!tk || ativoBase !== 'resumo';
   document.body.classList.toggle('ajAba', !!tk);
-  const el = $(tk ? 'tab-ativo' : 'tab-resumo');
+  const el = $(tk ? 'tab-' + ativoTela : 'tab-' + ativoBase);
   el.classList.remove('ajDeDir', 'ajDeEsq'); void el.offsetWidth; el.classList.add(anim);
 }
 // mesmos valores do Dash.; preço e Dia % como no Resumo, que é de onde o Dash. os copia
@@ -2063,14 +2078,15 @@ function ativoDesenha(tk) {
 }
 $('tab-resumo').addEventListener('click', e => {
   const tk = e.target.closest('[data-ativo]')?.dataset.ativo; if (!tk) return;
-  ativoScroll = scrollY;
+  ativoScroll = scrollY; ativoBase = 'resumo'; ativoTela = 'ativo';
   history.pushState({ ativo: tk }, '');
   ativoMostra(tk, 'ajDeDir');
   scrollTo(0, 0);
 });
 addEventListener('popstate', () => {
   const tk = history.state?.ativo;
-  if (ativoAberto || (tk && !$('tab-resumo').hidden)) {
+  if (tk) { ativoBase = history.state.base || 'resumo'; ativoTela = history.state.tela || 'ativo'; } // avançar de novo (Android)
+  if (ativoAberto || (tk && !$('tab-' + ativoBase).hidden)) {
     ativoMostra(tk, tk ? 'ajDeDir' : 'ajDeEsq');
     scrollTo(0, tk ? 0 : ativoScroll);
     return;
@@ -2563,7 +2579,7 @@ async function consultarIA() {
         '{"NVDC34":{"eua":"NVDA","empresa":"Nvidia"}}.\n' + novos.join(', ')));
       for (const t of novos) if (r?.[t]?.eua) db.iaEua[t] = { eua: String(r[t].eua).toUpperCase().replace(/[^A-Z.]/g, ''), empresa: r[t].empresa || '' };
     }
-    // preços e alvos, de 5 em 5 BDRs (cada uma com 2 páginas; o limite é 20 páginas por consulta)
+    // preços, alvos e analistas, de 5 em 5 BDRs (cada uma com 3 páginas; o limite é 20 páginas por consulta)
     const itens = { ...db.iacv?.itens }, lotes = [];
     for (let i = 0; i < tks.length; i += IA_LOTE) lotes.push(tks.slice(i, i + IA_LOTE));
     for (const [n, lote] of lotes.entries()) {
@@ -2574,16 +2590,20 @@ async function consultarIA() {
       try {
         const r = jsonDaIA(await gemini('Leia as páginas indicadas e responda só com JSON. Para cada BDR: precoBdr = preço atual em reais ' +
           'na página do Google Finance; dataPreco = data do preço mostrada nessa página (dd/mm/aaaa); precoEua = preço atual em dólar e ' +
-          'alvoEua = preço-alvo médio (consenso dos analistas) em dólar, os dois na página do StockAnalysis; analistas = número de analistas. ' +
+          'alvoEua = preço-alvo médio (consenso dos analistas) em dólar, os dois na página forecast do StockAnalysis; analistas = número de analistas; ' +
+          'lista = todas as avaliações individuais da página ratings do StockAnalysis (analista, instituicao, recomendacao, alvo em dólar, ' +
+          'alvoAnterior em dólar, data como aparece). ' +
           'Use null para o que não estiver na página. Não invente números.\n' +
-          comEua.map(t => `${t}: https://www.google.com/finance/quote/${t}:BVMF | https://stockanalysis.com/stocks/${db.iaEua[t].eua.toLowerCase()}/forecast/`).join('\n') +
-          '\nFormato: {"NVDC34":{"precoBdr":18.4,"dataPreco":"01/12/2026","precoEua":156.67,"alvoEua":239.11,"analistas":63}}', true));
+          comEua.map(t => `${t}: https://www.google.com/finance/quote/${t}:BVMF | https://stockanalysis.com/stocks/${db.iaEua[t].eua.toLowerCase()}/forecast/ | https://stockanalysis.com/stocks/${db.iaEua[t].eua.toLowerCase()}/ratings/`).join('\n') +
+          '\nFormato: {"NVDC34":{"precoBdr":18.4,"dataPreco":"01/12/2026","precoEua":156.67,"alvoEua":239.11,"analistas":63,"lista":[{"analista":"Stacy Rasgon","instituicao":"Bernstein","recomendacao":"Buy","alvo":200,"alvoAnterior":400,"data":"Nov 30, 2026"}]}}', true));
         if (!r) throw new Error('resposta sem dados');
         const num = v => typeof v === 'number' ? v : v == null ? null : Number(String(v).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')) || null;
         for (const t of comEua) {
           const x = r[t]; if (!x) { erros.push(`${t}: sem resposta`); continue; }
           itens[t] = { precoBdr: num(x.precoBdr), dataPreco: x.dataPreco || '', precoEua: num(x.precoEua), alvoEua: num(x.alvoEua),
-            analistas: num(x.analistas), em: new Date().toISOString() };
+            analistas: num(x.analistas), em: new Date().toISOString(),
+            lista: (Array.isArray(x.lista) ? x.lista : []).filter(a => a?.instituicao).slice(0, 30).map(a => ({ analista: String(a.analista || ''),
+              instituicao: String(a.instituicao), recomendacao: String(a.recomendacao || ''), alvo: num(a.alvo), alvoAnterior: num(a.alvoAnterior), data: dataUS(a.data) })) };
         }
       } catch (e) { erros.push(`${lote.join(', ')}: ${e.message}`); if (/limite|chave/.test(e.message)) break; }
     }
@@ -2595,6 +2615,38 @@ async function consultarIA() {
   renderIA();
 }
 $('iaConsultar').onclick = consultarIA;
+// tocar numa BDR da IA C/V abre a tela dela (desliza, seta ‹ e voltar do Android, como a tela do ativo do Resumo)
+$('tab-iacv').addEventListener('click', e => {
+  const tk = e.target.closest('tr[data-ia]')?.dataset.ia; if (!tk) return;
+  ativoScroll = scrollY; ativoBase = 'iacv'; ativoTela = 'iaAtivo';
+  history.pushState({ ativo: tk, base: 'iacv', tela: 'iaAtivo' }, '');
+  ativoMostra(tk, 'ajDeDir'); scrollTo(0, 0);
+});
+const RECOM = { 'strong buy': 'Compra forte', buy: 'Compra', outperform: 'Acima da média', overweight: 'Acima da média', hold: 'Neutra',
+  neutral: 'Neutra', 'equal weight': 'Neutra', 'market perform': 'Neutra', underperform: 'Abaixo da média', underweight: 'Abaixo da média',
+  sell: 'Venda', 'strong sell': 'Venda forte' };
+function iaAtivoDesenha(tk) {
+  const x = db.iacv?.itens?.[tk] || {}, a = alvoBdr(x.precoBdr, x.precoEua, x.alvoEua), conv = x.precoBdr && x.precoEua ? x.precoBdr / x.precoEua : null;
+  const nome = db.iaEua?.[tk]?.empresa || (db.nomes[tk] ? nomeCurto(db.nomes[tk]) : ''), eua = db.iaEua?.[tk]?.eua;
+  const usd = v => v == null ? '—' : 'US$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dt = d => d ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4) : '';
+  $('iaTitulo').textContent = tk;
+  $('iaTopo').innerHTML = `${logo(tk)}<b>${esc(tk)}</b>${nome ? `<span class="mut">${esc(nome)}${eua ? ' · ' + esc(eua) + ' nos EUA' : ''}</span>` : ''}`;
+  $('iaValores').innerHTML = [['Preço atual R$', x.precoBdr ? reais(x.precoBdr) + (x.dataPreco ? ` <small class="mut">${esc(x.dataPreco)}</small>` : '') : '—'],
+    ['Preço-alvo médio R$', a ? reais(a.alvo) : '—'],
+    ['% abaixo do alvo', a ? `<span class="${a.abaixo >= 0 ? 'up' : 'dn'}">${pct(a.abaixo)}</span>` : '—'],
+    ['Preço nos EUA', usd(x.precoEua)], ['Alvo médio nos EUA', usd(x.alvoEua)],
+    ['Analistas no alvo médio', x.analistas ?? '—'],
+    ['Consulta', x.em ? new Date(x.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(', ', ' às ') : '—']]
+    .map(([r, v]) => `<tr><td>${r}</td><td><b>${v}</b></td></tr>`).join('');
+  const lista = x.lista || [];
+  $('iaAnalistas').innerHTML = !lista.length ? `<tr><td class="mut">${x.em ? 'A página não trouxe avaliações individuais.' : 'Toque em Consultar IA na aba IA C/V.'}</td></tr>` :
+    '<tr><th style="text-align:left">Instituição</th><th style="text-align:left">Recom.</th><th>Alvo</th><th>Data</th></tr>' +
+    lista.map(l => `<tr><td style="text-align:left"><b>${esc(l.instituicao)}</b>${l.analista ? `<br><small class="mut">${esc(l.analista)}</small>` : ''}</td>
+      <td style="text-align:left">${esc(RECOM[l.recomendacao.toLowerCase()] || l.recomendacao)}</td>
+      <td>${l.alvo ? `${usd(l.alvo)}${conv ? `<br><small>R$ ${reais(l.alvo * conv)}</small>` : ''}${l.alvoAnterior && l.alvoAnterior !== l.alvo ? `<br><small class="${l.alvo > l.alvoAnterior ? 'up' : 'dn'}">${l.alvo > l.alvoAnterior ? '▲' : '▼'} era ${usd(l.alvoAnterior)}</small>` : ''}` : '—'}</td>
+      <td>${dt(l.data) || '—'}</td></tr>`).join('');
+}
 function renderIA() {
   if (document.activeElement !== $('cGemini')) $('cGemini').value = db.geminiKey || '';
   if (iaRodando) return;
@@ -2610,8 +2662,8 @@ function renderIA() {
   const tabela = (id, tks, compradas) => {
     $(id).innerHTML = !tks.length ? `<tr><td class="mut">${compradas ? 'Nenhuma BDR aberta na carteira.' : 'Nenhuma outra BDR no Dash.'}</td></tr>` :
       '<tr><th style="text-align:left">BDR</th><th style="text-align:left">Empresa</th><th>Preço<br>R$</th><th>Alvo<br>R$</th><th>%<br>abaixo</th></tr>' +
-      rankIA(linhas(tks), compradas).map((l, i) => `<tr><td style="text-align:left">${l.abaixo != null ? i + 1 + 'º ' : ''}${logo(l.t)}<b>${esc(l.t)}</b>${l.x.dataPreco ? `<br><small class="mut">${esc(l.x.dataPreco)}</small>` : ''}</td>
-        <td style="text-align:left"><span class="tkN" style="max-width:66px">${esc(l.nome)}</span>${l.x.analistas ? `<br><small class="mut">${l.x.analistas} analistas</small>` : ''}</td>
+      rankIA(linhas(tks), compradas).map((l, i) => `<tr data-ia="${esc(l.t)}"><td style="text-align:left">${l.abaixo != null ? i + 1 + 'º ' : ''}${logo(l.t)}<b>${esc(l.t)}</b></td>
+        <td style="text-align:left"><span class="tkN" style="max-width:66px">${esc(l.nome)}</span></td>
         <td>${l.x.precoBdr ? reais(l.x.precoBdr) : '—'}${l.duvida ? ' <b class="dn" title="Longe da última cotação do app: confira">?</b>' : ''}</td>
         <td>${l.alvo != null ? reais(l.alvo) : '—'}</td><td class="${l.abaixo == null ? '' : l.abaixo >= 0 ? 'up' : 'dn'}">${l.abaixo != null ? pct(l.abaixo) : '—'}</td></tr>`).join('');
   };
@@ -2767,6 +2819,7 @@ function conteudoBackup(d) {
     `Token do brapi: ${d.token ? 'incluído' : 'não incluído (mantém o deste aparelho)'}`,
     `Chave da HG Brasil: ${d.hgKey ? 'incluída' : 'não incluída (mantém a deste aparelho)'}`,
     `Chave do Gemini (IA C/V): ${d.geminiKey ? 'incluída' : 'não incluída (mantém a deste aparelho)'}`,
+    `IA C/V (última consulta): ${d.iacv?.em ? new Date(d.iacv.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(', ', ' às ') + ' · ' + Object.keys(d.iacv.itens || {}).length + ' BDRs' : 'não incluída (mantém a deste aparelho)'}`,
     `Anotações: ${d.notas != null ? (d.notas.length ? 'incluídas' : 'vazias') : 'não incluídas (mantém as deste aparelho)'}`,
     `Perfil (nome, e-mail, nascimento): ${d.perfil ? 'incluído' : 'não incluído (mantém o deste aparelho)'}`,
     `Google Drive (ID do cliente e último backup automático): ${d.google ? 'incluído' : 'não incluído (mantém o deste aparelho)'}`,
@@ -2793,7 +2846,7 @@ async function restaurarTexto(texto, nome) {
     const sim = await modal({ titulo: 'Substituir os dados?', ok: 'Sim, restaurar', cancelar: 'Cancelar',
       texto: `Todos os dados atuais deste celular serão substituídos pelos do backup.\n\nArquivo: ${f.name}\n\n${conteudoBackup(d)}` });
     fecharModal(); if (!sim) return;
-    db = { ...vazio, ...d, token: d.token || db.token, hgKey: d.hgKey || db.hgKey, geminiKey: d.geminiKey || db.geminiKey, notas: d.notas ?? db.notas, perfil: d.perfil ?? db.perfil, google: d.google ?? db.google, // backup sem token/chave/anotações mantém o deste celular
+    db = { ...vazio, ...d, token: d.token || db.token, hgKey: d.hgKey || db.hgKey, geminiKey: d.geminiKey || db.geminiKey, iacv: d.iacv ?? db.iacv, iaEua: d.iaEua ?? db.iaEua, notas: d.notas ?? db.notas, perfil: d.perfil ?? db.perfil, google: d.google ?? db.google, // backup sem token/chave/anotações mantém o deste celular
       brapiUso: db.brapiUso, hgUso: db.hgUso, consultas: undefined, hgStatus: undefined, hgSemAcoes: undefined, // uso é o deste celular, não o do arquivo
       ...(!d.dashIniciado && { dash: db.dash, dashIniciado: true }) }; // backup de antes do Dash.: mantém a lista atual
     $('cToken').value = db.token; $('cHg').value = db.hgKey || ''; mostraLimites();
