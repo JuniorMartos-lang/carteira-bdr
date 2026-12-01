@@ -199,5 +199,16 @@ assert.strictEqual(posicoes(opsCiclo, {}).find(p => p.ticker === 'SPCX34').qtd, 
   const atual = { ops: [{ id: 1, v: 1 }, { id: 2 }], historico: [{ data: '2026-11-01', v: 5 }], dash: [{ ticker: 'A', preco: 9 }] };
   assert.deepStrictEqual(k.compararDados({ ops: [{ id: 1, v: 1 }], dash: [{ ticker: 'A', preco: 1 }] }, atual), { faltam: 0, diferentes: 0 }, 'sem nada a mais (cotação não conta)');
   assert.deepStrictEqual(k.compararDados({ ops: [{ id: 1, v: 9 }, { id: 3 }], movs: [{ id: 7 }], historico: [{ data: '2026-11-01', v: 6 }], dash: [{ ticker: 'A', off: true }, { ticker: 'B' }] }, atual), { faltam: 3, diferentes: 3 });
+  // IA C/V: alvo em R$, ranking e leitura da resposta
+  const ab = k.alvoBdr(18.4, 152.55, 236.67);
+  assert.ok(Math.abs(ab.alvo - 28.546) < 0.01 && Math.abs(ab.abaixo - 0.3554) < 0.001);
+  assert.strictEqual(k.alvoBdr(18.4, null, 236), null);
+  assert.ok(k.alvoBdr(10, 100, 90).abaixo < 0, 'acima do alvo = negativo');
+  const ls = [{ t: 'A', abaixo: 0.3 }, { t: 'B', abaixo: null }, { t: 'C', abaixo: -0.05 }, { t: 'D', abaixo: 0.1 }];
+  assert.deepStrictEqual(k.rankIA(ls, true).map(l => l.t), ['C', 'D', 'A', 'B']);
+  assert.deepStrictEqual(k.rankIA(ls, false).map(l => l.t), ['A', 'D', 'C', 'B']);
+  assert.deepStrictEqual(k.jsonDaIA('```json\n{"X":{"a":1}}\n```'), { X: { a: 1 } });
+  assert.strictEqual(k.jsonDaIA('sem json'), null);
+  assert.ok(k.ehBdr('NVDC34') && k.ehBdr('M1TA34') && !k.ehBdr('IVVB11') && !k.ehBdr('PETR4'));
   console.log('ok');
 })();

@@ -290,6 +290,28 @@ const googleValido = g => g === undefined || (!!g && typeof g === 'object' && !A
 const backupValido = d => Array.isArray(d?.ops) && d.ops.every(o => o.data && o.ticker && 'CV'.includes(o.tipo) && [undefined, 'A', 'F'].includes(o.classe) && o.qtd > 0 && o.preco > 0)
   && googleValido(d.google);
 
+// IA C/V: preço-alvo em R$ = preço da BDR × (alvo lá fora ÷ preço lá fora); "abaixo" = quanto falta, em fração do alvo
+// (negativo = já passou do alvo)
+function alvoBdr(precoBdr, precoEua, alvoEua) {
+  if (!(precoBdr > 0 && precoEua > 0 && alvoEua > 0)) return null;
+  const alvo = precoBdr * alvoEua / precoEua;
+  return { alvo, abaixo: (alvo - precoBdr) / alvo };
+}
+// compradas: mais perto do alvo primeiro (para vender; acima do alvo vem antes de todas); outras: mais longe primeiro
+// (para comprar); sem alvo vão para o fim, na ordem em que vieram
+function rankIA(linhas, compradas) {
+  const com = linhas.filter(l => l.abaixo != null).sort((a, b) => compradas ? a.abaixo - b.abaixo : b.abaixo - a.abaixo);
+  return [...com, ...linhas.filter(l => l.abaixo == null)];
+}
+// o JSON da resposta da IA (que às vezes vem entre ```json ... ```); null se não houver
+function jsonDaIA(txt) {
+  const m = String(txt || '').match(/\{[\s\S]*\}/);
+  try { return m ? JSON.parse(m[0]) : null; } catch { return null; }
+}
+// BDR: 4 letras/números + 31 a 39 (ex.: NVDC34, M1TA34, ROXO34)
+const ehBdr = t => /^[A-Z0-9]{4}3[1-9]$/.test(t);
+
 if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
   protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio,
-  chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido };
+  chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido,
+  alvoBdr, rankIA, jsonDaIA, ehBdr };
