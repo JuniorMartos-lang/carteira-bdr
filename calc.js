@@ -316,10 +316,17 @@ function dataUS(t) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
   m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
 }
+// mesma empresa? compara a 1ª palavra que importa dos dois nomes ("Space Exploration Technologies Corp." × "Space Exploration
+// Technologies" = sim; × "Virgin Galactic Holdings" = não). Sem um dos nomes não dá para conferir: considera que sim.
+function mesmaEmpresa(a, b) {
+  const p = n => String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ')
+    .split(/\s+/).filter(w => w && !['the', 'inc', 'corp', 'co', 'ltd', 'plc', 'sa', 'nv', 'ag'].includes(w))[0];
+  return !p(a) || !p(b) || p(a) === p(b);
+}
 // BDR: 4 letras/números + 31 a 39 (ex.: NVDC34, M1TA34, ROXO34)
 const ehBdr = t => /^[A-Z0-9]{4}3[1-9]$/.test(t);
 
 if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
   protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio,
   chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido,
-  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS };
+  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa };

@@ -211,6 +211,9 @@ assert.strictEqual(posicoes(opsCiclo, {}).find(p => p.ticker === 'SPCX34').qtd, 
   assert.strictEqual(k.jsonDaIA('sem json'), null);
   assert.strictEqual(k.dataUS('Nov 30, 2026'), '2026-11-30'); assert.strictEqual(k.dataUS('Sept 5, 2026'), '2026-09-05');
   assert.strictEqual(k.dataUS('01/12/2026'), '2026-12-01'); assert.strictEqual(k.dataUS('ontem'), ''); assert.strictEqual(k.dataUS(null), '');
+  assert.ok(k.mesmaEmpresa('Space Exploration Technologies Corp.', 'Space Exploration Technologies'));
+  assert.ok(!k.mesmaEmpresa('Space Exploration Technologies Corp.', 'Virgin Galactic Holdings, Inc.'));
+  assert.ok(k.mesmaEmpresa('The Coca-Cola Company', 'Coca-Cola Co') && k.mesmaEmpresa('NVIDIA Corp', 'NVIDIA Corporation') && k.mesmaEmpresa('', 'X'));
   assert.ok(k.ehBdr('NVDC34') && k.ehBdr('M1TA34') && !k.ehBdr('IVVB11') && !k.ehBdr('PETR4'));
   console.log('ok');
 })();
