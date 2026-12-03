@@ -163,15 +163,25 @@ function encerramentos(ops) {
 // depois de zerado) conta o lucro desde a compra. Ativo sem registro agora (vendido antes) não entra.
 // atual/anterior: {TICKER: [valor, investido]}. base = valor anterior + dinheiro novo aplicado (% = r / base).
 // shortcut: na venda parcial no dia, o lucro realizado dessa venda não entra no resultado do dia.
-function resultadoDia(atual, anterior, vivoAntes) {
-  let r = 0, base = 0;
+// vendidoNoDia(t): o ativo foi vendido por completo no dia; o valor da venda (v) volta para o caixa e paga as compras do
+// mesmo dia, então não conta duas vezes na base (vendeu A e B e comprou C com o dinheiro: base = A + B de ontem, não + C).
+// base = valores de ontem + max(0, dinheiro novo − dinheiro liberado pelas vendas). Devolve as partes para somar linhas.
+function resultadoDia(atual, anterior, vivoAntes, vendidoNoDia = () => false) {
+  let r = 0, antes = 0, novo = 0, liberado = 0;
   const ts = Object.keys(atual);
   for (const t of ts) {
     const [v, inv] = atual[t], a = anterior[t] && vivoAntes(t) ? anterior[t] : null;
     r += v - inv - (a ? a[0] - a[1] : 0);
-    base += a ? a[0] + Math.max(0, inv - a[1]) : inv;
+    antes += a ? a[0] : 0;
+    novo += a ? Math.max(0, inv - a[1]) : inv;
+    if (vendidoNoDia(t)) liberado += v;
   }
-  return ts.length ? { r, base, p: base ? r / base : null } : null;
+  return ts.length ? somaDias([{ r, antes, novo, liberado }]) : null;
+}
+// junta os resultados do dia de vários ativos (linha Total): R$ somados, base sem contar duas vezes o dinheiro reaplicado
+function somaDias(ds) {
+  const s = k => ds.reduce((x, d) => x + (d?.[k] || 0), 0), r = s('r'), base = s('antes') + Math.max(0, s('novo') - s('liberado'));
+  return { r, base, p: base ? r / base : null, antes: s('antes'), novo: s('novo'), liberado: s('liberado') };
 }
 
 // Atualização automática dos índices (HG) só em dia útil, das 10h00 às 18h00 de Brasília.
@@ -323,10 +333,16 @@ function mesmaEmpresa(a, b) {
     .split(/\s+/).filter(w => w && !['the', 'inc', 'corp', 'co', 'ltd', 'plc', 'sa', 'nv', 'ag'].includes(w))[0];
   return !p(a) || !p(b) || p(a) === p(b);
 }
+// palpites do código da ação nos EUA, em ordem: o da IA (se for um código válido), as letras do código da BDR e, sem a última,
+// as 3 primeiras (ANTH34 → ANTH, ANT; SPCX34 → SPCX, SPC). Cada um é conferido pelo nome da empresa na página lida.
+function candidatosEua(bdr, ia) {
+  const ok = c => /^[A-Z]{1,5}(\.[A-Z])?$/.test(c), letras = String(bdr).slice(0, 4).replace(/\d/g, '');
+  return [...new Set([String(ia || '').trim().toUpperCase(), letras, letras.slice(0, 3)])].filter(c => ok(c) && c.length >= 2);
+}
 // BDR: 4 letras/números + 31 a 39 (ex.: NVDC34, M1TA34, ROXO34)
 const ehBdr = t => /^[A-Z0-9]{4}3[1-9]$/.test(t);
 
-if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
+if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
   protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio,
   chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido,
-  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa };
+  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua };

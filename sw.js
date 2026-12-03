@@ -2,7 +2,7 @@
 // Com internet, busca sempre a versão nova (e atualiza a cópia); sem internet, ou se a rede demorar, usa a cópia.
 // Dados, cotações e Google Drive não passam por aqui: os dados ficam no localStorage e as APIs vão direto à rede.
 const CACHE = 'carteira-bdr-app';
-const LOGOS = 'carteira-bdr-logos'; // logos das empresas (icons.brapi.dev) já vistos
+const LOGOS = 'carteira-bdr-logos'; // logos das empresas já vistos (icons.brapi.dev e, sem logo lá, financialmodelingprep)
 const BASICOS = ['./', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.searchParams.has('ping')) return; // conferência de conexão: vai sempre à rede
   if (url.origin === location.origin) e.respondWith(redePrimeiro(req));
-  else if (url.hostname === 'icons.brapi.dev') e.respondWith(copiaPrimeiro(req));
+  else if (url.hostname === 'icons.brapi.dev' || url.hostname === 'financialmodelingprep.com' && url.pathname.startsWith('/image-stock/')) e.respondWith(copiaPrimeiro(req));
 });
 
 // Página e arquivos do app: tenta a rede (até 4 s); deu certo, atualiza a cópia; senão, usa a cópia.

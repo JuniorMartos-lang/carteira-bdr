@@ -458,7 +458,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
   <section id="tab-resumo">
     <div class="card" style="padding:6px 8px; overflow-x:auto"><label class="check" style="margin:2px 0 6px"><input type="checkbox" id="rsAcoes"> Somente Ações</label><table id="tResumo"></table></div>
     <button class="sec exp icl ic-exportar" data-exp="resumo">Exportar para Excel</button>
-    <p class="mut">Hoje % e Hoje R$: quanto a sua posição em cada ativo subiu ou caiu desde o pregão anterior.</p>
+    <p class="mut">Hoje % e Hoje R$: quanto a sua posição em cada ativo subiu ou caiu desde o pregão anterior. Ativo vendido por completo hoje fica no fim da tabela, marcado "vendida hoje", só neste dia: o Hoje conta o que ele rendeu até a venda e o Lucro do Total soma o lucro da venda (por isso, nesse dia, o Total fica diferente do Lucro da carteira no topo, que só tem as posições abertas).</p>
     <h2>Patrimônio total</h2>
     <div class="card" style="padding:6px 8px"><table id="tPatrimonio"></table></div>
     <button class="sec exp icl ic-exportar" data-exp="patrimonio">Exportar para Excel</button>
@@ -909,7 +909,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <button type="button" class="ajItem" data-aj="notas"><span class="ajNomeI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Anotações</span><span aria-hidden="true">›</span></button>
     </div>
     <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.35.1 · 01/12/2026</p>
+    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.35.2 · 02/12/2026</p>
     </div>
     <div class="ajTela" id="aj-alerta" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerta Volatilidade Cabeçalho</span></b></div>
@@ -1281,7 +1281,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
 </nav>
 
 <!-- ?v= igual à versão do app: o celular busca o calc.js novo junto com a tela nova (sem misturar com o do cache) -->
-<script src="calc.js?v=1.35.1"></script>
+<script src="calc.js?v=1.35.2"></script>
 <script>
 const KEY = 'carteira-bdr';
 const vazio = { ops: [], historico: [], precos: {}, variacao: {}, nomes: {}, indices: {}, token: '', atualizado: null,
@@ -1345,7 +1345,16 @@ const ehB3 = t => /^[A-Z]{4}\d{1,2}F?$/.test(t);
 // logo da empresa (ícones públicos do brapi pelo código, sem token); sem logo (fundo, ou ícone que não existe):
 // bolinha com as 2 primeiras letras, que fica por baixo da imagem e aparece quando ela falha
 const logo = t => `<span class="logo" aria-hidden="true">${esc(t.slice(0, 2))}${/^[A-Z0-9]+$/.test(t)
-  ? `<img src="https://icons.brapi.dev/icons/${t}.svg" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+  ? `<img src="https://icons.brapi.dev/icons/${t}.svg" data-t="${t}" alt="" loading="lazy" onerror="logoErro(this)">` : ''}</span>`;
+// o brapi não tem o logo (ex.: ANTH34, empresa que abriu capital há pouco): tenta o logo da ação nos EUA, pelo código que a
+// IA C/V achou e conferiu pelo nome (financialmodelingprep, público); sem isso, fica a bolinha com as 2 letras
+// LOGO_EUA: BDRs conferidas à mão, que já têm o logo antes de qualquer consulta da IA
+const LOGO_EUA = { ANTH34: 'ANT' }; // Anthropic, Nasdaq desde 19/11/2026 (conferido em 02/12: logo "AI")
+function logoErro(img) {
+  const e = db.iaEua?.[img.dataset.t], eua = LOGO_EUA[img.dataset.t] || (e?.ok && e.eua);
+  if (eua && !img.dataset.eua) { img.dataset.eua = eua; img.src = `https://financialmodelingprep.com/image-stock/${eua}.png`; }
+  else img.remove();
+}
 const NOME_CLASSE = { A: 'Ação', F: 'Fundo' };
 const nomeMes = m => new Date(m + '-15').toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }); // '2026-08' → 'ago. de 26'
 const opcao = (v, txt, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(txt)}</option>`;
@@ -1436,28 +1445,35 @@ function render() {
     .forEach(s => { if (s.data < dataPregao()) for (const [t, x] of Object.entries(s.v)) ant[t] = [x, s.data]; });
   const doDia = p => { if (p.valor == null) return {};
     const [a, d] = ant[p.ticker] || [];
-    return resultadoDia({ [p.ticker]: [p.valor, p.investido] }, a ? { [p.ticker]: a } : {}, t => qtdEm(db.ops, t, d) > 0); };
+    return resultadoDia({ [p.ticker]: [p.valor, p.investido] }, a ? { [p.ticker]: a } : {}, t => qtdEm(db.ops, t, d) > 0, () => !!p.vendidaHoje); };
+  // Total: R$ somados; % sobre a carteira de ontem + dinheiro novo, sem contar duas vezes o dinheiro de venda reaplicado
+  const totDia = l => { const c = l.filter(p => p.d.r != null); return c.length ? somaDias(c.map(p => p.d)) : { r: null, p: null }; };
   const comDia = abertos.map(p => ({ ...p, d: doDia(p) }));
+  // vendidas por completo no pregão de hoje: ficam na tabela do Resumo e no "Hoje" só nesse dia, com o valor da venda,
+  // para o resultado do dia contar o que elas renderam até a venda; no dia seguinte saem (ficam em Resultados)
+  const vendHoje = ciclosEncerrados(db.ops).filter(p => p.fim === dataPregao() && !abertos.some(a => a.ticker === p.ticker))
+    .map(p => { const v = { ...p, valor: p.vendido, investido: p.custoVendido, vendidaHoje: true, classe: p.classe || (ehB3(p.ticker) ? 'A' : 'F') };
+      return { ...v, d: doDia(v) }; });
   // linha Total do Resumo: R$ somados; % da carteira inteira (não a soma dos %), igual ao topo do app
-  const comHoje = comDia.filter(p => p.d.r != null);
-  const hojeR = comHoje.length ? comHoje.reduce((s, p) => s + p.d.r, 0) : null;
-  const hojeP = hojeR == null ? null : hojeR / comHoje.reduce((s, p) => s + p.d.base, 0);
+  const { p: hojeP } = totDia([...comDia, ...vendHoje]);
   // topo: "Hoje" = quanto a carteira subiu/caiu desde o pregão anterior (o mesmo % da linha Total do Resumo)
   $('hHoje').innerHTML = hojeP == null ? '' : `<span class="mut">Hoje:</span> <b class="${cor(hojeP)}">${seta(hojeP)}${pct(hojeP)}</b>`;
   // tabela do Resumo: "Somente Ações" tira o que não é ação (fundos) e refaz a linha Total só com o que ficou;
   // o topo do app continua com a carteira inteira
-  const tab = $('rsAcoes').checked ? comDia.filter(p => p.classe === 'A') : comDia;
-  const tHoje = tab.filter(p => p.d.r != null), tInv = tab.reduce((s, p) => s + p.investido, 0);
-  const tHojeR = tHoje.length ? tHoje.reduce((s, p) => s + p.d.r, 0) : null;
-  const tHojeP = tHojeR == null ? null : tHojeR / tHoje.reduce((s, p) => s + p.d.base, 0);
-  const tLucro = tab.filter(p => p.valor != null).reduce((s, p) => s + p.lucro, 0), tLucroP = tInv ? tLucro / tInv : null;
-  tabelas.resumo = !tab.length ? null : [['Ativo', 'Hoje %', 'Hoje R$', 'Lucro R$', 'Lucro %'],
-    ...tab.map((p, i) => [`${i + 1}º ${p.ticker}`, xP(p.d.p), xR(p.d.r), xR(p.lucro), xP(p.pct)]),
+  const soAcoes = l => $('rsAcoes').checked ? l.filter(p => p.classe === 'A') : l;
+  const tab = soAcoes(comDia), tabV = soAcoes(vendHoje); // tabV: vendidas hoje, no fim da tabela, sem posição no ranking
+  // Total: "Hoje" e Lucro com as vendidas hoje (lucro da venda sobre o custo vendido); no dia da venda o Lucro do Total
+  // fica diferente do topo, que só tem as posições abertas (a pedido)
+  const { r: tHojeR, p: tHojeP } = totDia([...tab, ...tabV]), comLucro = [...tab, ...tabV].filter(p => p.valor != null);
+  const tInv = comLucro.reduce((s, p) => s + p.investido, 0), tLucro = comLucro.reduce((s, p) => s + p.lucro, 0), tLucroP = tInv ? tLucro / tInv : null;
+  const rot = (p, i) => p.vendidaHoje ? `${p.ticker} (vendida hoje)` : `${i + 1}º ${p.ticker}`;
+  tabelas.resumo = !tab.length && !tabV.length ? null : [['Ativo', 'Hoje %', 'Hoje R$', 'Lucro R$', 'Lucro %'],
+    ...[...tab, ...tabV].map((p, i) => [rot(p, i), xP(p.d.p), xR(p.d.r), xR(p.lucro), xP(p.pct)]),
     ['Total', xP(tHojeP), xR(tHojeR), xR(tLucro), xP(tLucroP)]];
-  // aba Resumo: uma linha por ativo, na mesma ordem (ranking) da Carteira
-  $('tResumo').innerHTML = !tab.length ? '<tr><td class="mut">Nenhum ativo.</td></tr>' :
+  // aba Resumo: uma linha por ativo, na mesma ordem (ranking) da Carteira; as vendidas hoje no fim, marcadas
+  $('tResumo').innerHTML = !tab.length && !tabV.length ? '<tr><td class="mut">Nenhum ativo.</td></tr>' :
     '<tr><th>Ativo</th><th>Hoje %</th><th>Hoje R$</th><th>Lucro R$ e %</th></tr>' +
-    tab.map((p, i) => `<tr><td data-ativo="${esc(p.ticker)}"><b title="${esc(p.ticker)}" style="white-space:nowrap">${i + 1}º ${logo(p.ticker)}<span class="tkN">${esc(p.ticker)}</span></b></td>
+    [...tab, ...tabV].map((p, i) => `<tr${p.vendidaHoje ? ' class="vendHoje"' : ''}><td data-ativo="${esc(p.ticker)}"><b title="${esc(p.ticker)}${p.vendidaHoje ? ' – vendida hoje' : ''}" style="white-space:nowrap">${p.vendidaHoje ? '' : i + 1 + 'º '}${logo(p.ticker)}<span class="tkN">${esc(p.ticker)}</span></b>${p.vendidaHoje ? '<br><small class="tag">vendida hoje</small>' : ''}</td>
       <td class="${cor(p.d.p)}">${pct(p.d.p)}</td><td class="${cor(p.d.r)}">${reais(p.d.r)}</td>
       <td class="${cor(p.lucro)}"><b>${reais(p.lucro)}</b> <small>${pct(p.pct)}</small></td></tr>`).join('') +
     `<tr class="soma"><th>Total</th><th class="${cor(tHojeP)}">${pct(tHojeP)}</th><th class="${cor(tHojeR)}">${reais(tHojeR)}</th>
@@ -1864,7 +1880,7 @@ function renderDiario() {
     const valor = vs.reduce((x, [v]) => x + v, 0), inv = vs.reduce((x, [, i]) => x + i, 0), lucro = valor - inv;
     // Dia R$ e Dia % só do que está aplicado (sem o não aplicado): por ativo, sobre o dia anterior registrado
     const dia = vs.length && antes ? resultadoDia(Object.fromEntries(cols.filter(t => s.v[t]).map(t => [t, s.v[t]])),
-      antes.v, t => qtdEm(db.ops, t, antes.data) > 0) : null;
+      antes.v, t => qtdEm(db.ops, t, antes.data) > 0, t => qtdEm(db.ops, t, s.data) === 0) : null; // zerado no dia = vendido nele
     const noDia = dia ? dia.r : null, pDia = dia ? dia.p : null;
     if (vs.length) antes = s;
     return { s, i, vs, valor, lucro, p: inv ? lucro / inv : null, noDia, pDia };
@@ -2573,7 +2589,8 @@ async function consultarIA() {
     db.iaEua ||= {};
     // nome da empresa que o app já tem (brapi): ajuda a IA a achar a ação certa e confere a página lida depois
     const nomeApp = t => { const n = db.nomes[t] || db.dash.find(a => a.ticker === t)?.nome; return n ? nomeCurto(n) : ''; };
-    const novos = tks.filter(t => db.iaEua[t]?.v !== 2); // v2: achado com o nome da empresa (os de antes, só pelo código, são refeitos)
+    // refeitos: os de antes do v2 (só pelo código) e os v2 ainda não conferidos e sem palpites (ex.: ANTH34 → ANTH)
+    const novos = tks.filter(t => { const e = db.iaEua[t]; return e?.v !== 2 || (!e.ok && !e.cands); });
     if (novos.length) {
       passo('Identificando as empresas...');
       const r = jsonDaIA(await gemini('Para cada BDR da B3 abaixo, informe o código da ação original na bolsa dos EUA (ex.: NVDC34 → NVDA, ' +
@@ -2582,19 +2599,23 @@ async function consultarIA() {
         'Use null no código se não souber. Responda só com JSON no formato {"NVDC34":{"eua":"NVDA","empresa":"Nvidia"}}.\n' +
         novos.map(t => nomeApp(t) ? `${t} (${nomeApp(t)})` : t).join('\n')));
       for (const t of novos) {
-        const eua = String(r?.[t]?.eua || '').trim().toUpperCase();
-        if (/^[A-Z]{1,5}(\.[A-Z])?$/.test(eua)) db.iaEua[t] = { eua, empresa: r[t].empresa || '', v: 2 };
-        // a IA não conhece (ex.: empresa que abriu capital há pouco): tenta as letras do código da BDR (SPCX34 → SPCX);
-        // só com o nome da empresa, que confere a página lida (outra empresa = descartado)
-        else if (nomeApp(t)) db.iaEua[t] = { eua: t.slice(0, 4).replace(/\d/g, ''), empresa: nomeApp(t), v: 2 };
+        // a resposta da IA primeiro; depois as letras do código da BDR (SPCX34 → SPCX, ANTH34 → ANTH → ANT), para empresa que a IA
+        // não conhece (abriu capital há pouco). Só com o nome da empresa, que confere a página lida (outra empresa = próximo palpite).
+        const cands = candidatosEua(t, String(r?.[t]?.eua || ''));
+        if (cands.length && (nomeApp(t) || cands[0] === String(r?.[t]?.eua || '').trim().toUpperCase()))
+          db.iaEua[t] = { eua: cands[0], empresa: r?.[t]?.empresa || nomeApp(t), v: 2, cands: nomeApp(t) ? cands : [cands[0]] };
         else delete db.iaEua[t];
       }
     }
-    // preços, alvos e analistas, de 5 em 5 BDRs (cada uma com 3 páginas; o limite é 20 páginas por consulta)
-    const itens = { ...db.iacv?.itens }, lotes = [];
-    for (let i = 0; i < tks.length; i += IA_LOTE) lotes.push(tks.slice(i, i + IA_LOTE));
+    // preços, alvos e analistas, de 5 em 5 BDRs (cada uma com 3 páginas; o limite é 20 páginas por consulta); a BDR cuja página
+    // é de outra empresa volta numa rodada seguinte com o próximo palpite do código dos EUA (até 3 rodadas)
+    const itens = { ...db.iacv?.itens };
+    let fila = tks;
+    for (let rodada = 0; fila.length && rodada < 3; rodada++) {
+    const lotes = [], proxima = [];
+    for (let i = 0; i < fila.length; i += IA_LOTE) lotes.push(fila.slice(i, i + IA_LOTE));
     for (const [n, lote] of lotes.entries()) {
-      passo(`Consultando ${n + 1} de ${lotes.length}...`);
+      passo(rodada ? `Conferindo códigos (${n + 1} de ${lotes.length})...` : `Consultando ${n + 1} de ${lotes.length}...`);
       const comEua = lote.filter(t => db.iaEua[t]?.eua);
       lote.filter(t => !db.iaEua[t]?.eua).forEach(t => erros.push(`${t}: empresa nos EUA não identificada`));
       if (!comEua.length) continue;
@@ -2612,16 +2633,22 @@ async function consultarIA() {
         const num = v => typeof v === 'number' ? v : v == null ? null : Number(String(v).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')) || null;
         for (const t of comEua) {
           const x = r[t]; if (!x) { erros.push(`${t}: sem resposta`); continue; }
-          // a página lida é de outra empresa (código dos EUA errado): descarta e refaz o código na próxima consulta
-          if (nomeApp(t) && x.nomeEua && !mesmaEmpresa(nomeApp(t), x.nomeEua)) {
-            erros.push(`${t}: a página achada é de outra empresa (${x.nomeEua}); toque em Consultar IA de novo`); delete db.iaEua[t]; delete itens[t]; continue;
+          // página de outra empresa, ou sem página (código dos EUA errado): tenta o próximo palpite; sem palpite, descarta
+          const e = db.iaEua[t];
+          if (nomeApp(t) && (!x.nomeEua || !mesmaEmpresa(nomeApp(t), x.nomeEua))) {
+            const prox = (e.cands || [])[(e.cands || []).indexOf(e.eua) + 1];
+            if (prox) { e.eua = prox; proxima.push(t); continue; }
+            erros.push(`${t}: empresa nos EUA não encontrada${x.nomeEua ? ` (a página achada é de ${x.nomeEua})` : ''}`); delete db.iaEua[t]; delete itens[t]; continue;
           }
+          if (nomeApp(t)) e.ok = true; // conferido pelo nome: o logo pode vir pelo código dos EUA
           itens[t] = { precoBdr: num(x.precoBdr), dataPreco: x.dataPreco || '', precoEua: num(x.precoEua), alvoEua: num(x.alvoEua),
             analistas: num(x.analistas), em: new Date().toISOString(),
             lista: (Array.isArray(x.lista) ? x.lista : []).filter(a => a?.instituicao).slice(0, 30).map(a => ({ analista: String(a.analista || ''),
               instituicao: String(a.instituicao), recomendacao: String(a.recomendacao || ''), alvo: num(a.alvo), alvoAnterior: num(a.alvoAnterior), data: dataUS(a.data) })) };
         }
-      } catch (e) { erros.push(`${lote.join(', ')}: ${e.message}`); if (/limite|chave/.test(e.message)) break; }
+      } catch (e) { erros.push(`${lote.join(', ')}: ${e.message}`); if (/limite|chave/.test(e.message)) { proxima.length = 0; break; } }
+    }
+    fila = proxima;
     }
     db.iacv = { em: new Date().toISOString(), itens, erros };
     salvar();

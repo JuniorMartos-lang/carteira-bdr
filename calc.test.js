@@ -1,6 +1,6 @@
 // Rodar com: node calc.test.js
 const assert = require('assert');
-const { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo, protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio } = require('./calc.js');
+const { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo, protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio } = require('./calc.js');
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 
 // Dois lotes do mesmo ticker viram uma posição com preço médio (caso SPCX34 + Aporte)
@@ -129,6 +129,19 @@ perto(rd.r, 10 + 5 + 2); perto(rd.base, 100 + 100 + 50); perto(rd.p, 17 / 250);
 perto(resultadoDia({ A: [230, 200] }, { A: [100, 100] }, () => true).r, 30); // comprou mais 100 hoje: lucro 30 − 0
 perto(resultadoDia({ A: [230, 200] }, { A: [100, 100] }, () => true).base, 200); // valor de ontem + 100 novos
 assert.strictEqual(resultadoDia({}, { A: [1, 1] }, () => true), null);
+// caso real de 02/12/2026: vendeu NFLX34 e CATP34 e comprou ANTH34 com o dinheiro; a base não conta o dinheiro duas vezes
+{
+  const at = { NFLX34: [9959.04, 10003.5], CATP34: [8123.31, 9973.86], ANTH34: [18448.08, 18099.69] };
+  const an = { NFLX34: [10077.6, 10003.5], CATP34: [8034.78, 9973.86] }, vend = t => t !== 'ANTH34';
+  const tot = resultadoDia(at, an, t => t in an, vend);
+  perto(tot.r, -118.56 + 88.53 + 348.39); perto(tot.base, 10077.6 + 8034.78 + (18099.69 - 9959.04 - 8123.31)); perto(tot.p, 318.36 / 18129.72);
+  // linha a linha (Resumo) e somadas com somaDias: o mesmo total
+  const linhas = Object.keys(at).map(t => resultadoDia({ [t]: at[t] }, an[t] ? { [t]: an[t] } : {}, () => true, vend));
+  perto(linhas[0].p, -118.56 / 10077.6); perto(linhas[2].p, 348.39 / 18099.69);
+  const s = somaDias(linhas); perto(s.r, tot.r); perto(s.base, tot.base);
+  // vendeu mais do que comprou: o que sobra vai para o caixa, a base fica nos valores de ontem
+  perto(resultadoDia({ A: [100, 90], B: [50, 50] }, { A: [95, 90] }, t => t === 'A', t => t === 'A').base, 95);
+}
 
 // Encerramentos: DISB34 zerado em 06/10 e recomprado depois continua listado (06/10); X zerado duas vezes → só a última,
 // com o preço médio das duas vendas do dia; Y com venda parcial (não zerou) fica de fora
@@ -214,6 +227,10 @@ assert.strictEqual(posicoes(opsCiclo, {}).find(p => p.ticker === 'SPCX34').qtd, 
   assert.ok(k.mesmaEmpresa('Space Exploration Technologies Corp.', 'Space Exploration Technologies'));
   assert.ok(!k.mesmaEmpresa('Space Exploration Technologies Corp.', 'Virgin Galactic Holdings, Inc.'));
   assert.ok(k.mesmaEmpresa('The Coca-Cola Company', 'Coca-Cola Co') && k.mesmaEmpresa('NVIDIA Corp', 'NVIDIA Corporation') && k.mesmaEmpresa('', 'X'));
+  assert.deepStrictEqual(k.candidatosEua('ANTH34', 'ANTH'), ['ANTH', 'ANT']);
+  assert.deepStrictEqual(k.candidatosEua('NVDC34', 'nvda'), ['NVDA', 'NVDC', 'NVD']);
+  assert.deepStrictEqual(k.candidatosEua('SPCX34', null), ['SPCX', 'SPC']);
+  assert.deepStrictEqual(k.candidatosEua('M1TA34', 'Meta Platforms'), ['MTA']);
   assert.ok(k.ehBdr('NVDC34') && k.ehBdr('M1TA34') && !k.ehBdr('IVVB11') && !k.ehBdr('PETR4'));
   console.log('ok');
 })();
