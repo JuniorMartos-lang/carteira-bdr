@@ -195,6 +195,15 @@ function horarioAuto(data = new Date()) {
 
 // Dia (AAAA-MM-DD, horário de Brasília) de um candle do brapi (date em segundos unix)
 const diaBR = seg => new Date(seg * 1000).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+// Dash.: fechamentos diários acumulados {AAAA-MM-DD: fechamento}; cada atualização (range=3mo) junta os novos aos que já havia,
+// guardando no máximo os últimos `max` dias. Usado no gráfico Preço dos ativos para continuar a linha depois da venda.
+function juntaFechamentos(antigo, hist, max = 800) {
+  const f = { ...(antigo || {}) };
+  for (const x of hist || []) if (x && x.close != null && x.date) f[diaBR(x.date)] = x.close;
+  const ks = Object.keys(f).sort();
+  for (const k of ks.slice(0, Math.max(0, ks.length - max))) delete f[k];
+  return f;
+}
 // Aba Dash.: variações sobre fechamentos (null quando falta o fechamento de base).
 // semana: preço atual sobre o último fechamento antes da segunda-feira desta semana (de segunda a sexta; no sábado e
 //   no domingo, a semana que acabou). Na segunda-feira ainda mostra a semana anterior inteira, fechada na sexta.
@@ -531,5 +540,5 @@ function pdfDeDesenho(paginas) {
 if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
   protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio,
   chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido,
-  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua,
+  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua, juntaFechamentos,
   A4, A4P, largTexto, quebrarTexto, pdfDeDesenho, paginasTabela, paginaGrafico, relatorioTabela, relatorioGrafico, PALETA_PDF };

@@ -237,6 +237,7 @@ label.check:has(input:disabled) { opacity:.5; }
 #vSvg .recorde { stroke:var(--card); stroke-width:1.5; }
 /* legenda das bolinhas do gráfico Preço dos ativos: abaixo do título, no canto direito */
 .marcasV { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 10px; font-size:11px; color:var(--mut); margin-top:4px; }
+.marcasV .pont { letter-spacing:1px; margin-right:4px; }
 .marcasV i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
 #gLegenda, #eLegenda, #vLegenda { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin-top:6px; }
 .marca { display:inline-block; width:12px; height:3px; border-radius:2px; vertical-align:middle; margin-right:4px; }
@@ -766,13 +767,13 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
     </div>
     <div class="card viz">
       <b id="vTitulo">Preço unitário de cada ativo (R$)</b>
-      <div class="marcasV"><span><i style="background:#15803d"></i>Maior preço</span><span><i style="background:#b42318"></i>Menor preço</span><span><i style="background:#eab308"></i>Venda</span><span><i style="background:#1d4ed8"></i>Compra</span></div>
+      <div class="marcasV"><span><i style="background:#15803d"></i>Maior preço</span><span><i style="background:#b42318"></i>Menor preço</span><span><i style="background:#eab308"></i>Venda</span><span><i style="background:#1d4ed8"></i>Compra</span><span><b class="pont">····</b>Depois da venda (Dash.)</span></div>
       <div id="vLegenda"></div>
       <div id="vArea"><svg id="vSvg"></svg><div id="vDica" hidden></div></div>
       <p class="mut" id="vAviso" style="margin:6px 0 0"></p>
     </div>
     <button class="sec exp" data-exp="grafV">Exportar</button>
-    <p class="mut">Preço de uma ação (BDR) no fim de cada dia, em reais: uma linha por ativo, sem somar. Ao abrir o app o filtro vem sem nenhum ativo: marque "Todos" ou os ativos que quiser. Toque no gráfico para ver o preço de cada um no dia. Ativo vendido sai a partir do dia seguinte à venda (no dia da venda, o preço da venda). Bolinha <b class="up">verde</b>: o maior preço do ativo em todo o histórico; <b class="dn">vermelha</b>: o menor; <b style="color:#eab308">amarela</b>: o preço de cada venda; <b style="color:#1d4ed8">azul</b>: o preço de cada compra dos ativos que você tem hoje (desde a compra que abriu a posição atual). Cada bolinha fica no dia em que aconteceu e só aparece se esse dia estiver no período escolhido. A partir do 9º ativo, as cores se repetem com a linha tracejada. Fundos ficam de fora.</p>
+    <p class="mut">Preço de uma ação (BDR) no fim de cada dia, em reais: uma linha por ativo, sem somar. Ao abrir o app o filtro vem sem nenhum ativo: marque "Todos" ou os ativos que quiser. Toque no gráfico para ver o preço de cada um no dia. Ativo vendido sai a partir do dia seguinte à venda (no dia da venda, o preço da venda). Bolinha <b class="up">verde</b>: o maior preço do ativo em todo o histórico; <b class="dn">vermelha</b>: o menor; <b style="color:#eab308">amarela</b>: o preço de cada venda; <b style="color:#1d4ed8">azul</b>: o preço de cada compra dos ativos que você tem hoje (desde a compra que abriu a posição atual). Cada bolinha fica no dia em que aconteceu e só aparece se esse dia estiver no período escolhido. <b>Depois da venda</b>, o ativo marcado no Dash. continua com uma <b>linha pontilhada</b>: os fechamentos que o Dash. buscou (toque em Atualizar cotações no Dash. para trazer os mais recentes; cada atualização junta cerca de 3 meses). A partir do 9º ativo, as cores se repetem com a linha tracejada. Fundos ficam de fora.</p>
   </section>
 
   <section id="tab-iacv" hidden>
@@ -974,7 +975,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <button type="button" class="ajItem" data-aj="notas"><span class="ajNomeI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Anotações</span><span aria-hidden="true">›</span></button>
     </div>
     <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.38.0 · 13/12/2026</p>
+    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.39.0 · 13/12/2026</p>
     </div>
     <div class="ajTela" id="aj-alerta" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerta Volatilidade Cabeçalho</span></b></div>
@@ -1356,7 +1357,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
 </nav>
 
 <!-- ?v= igual à versão do app: o celular busca o calc.js novo junto com a tela nova (sem misturar com o do cache) -->
-<script src="calc.js?v=1.38.0"></script>
+<script src="calc.js?v=1.39.0"></script>
 <script>
 const KEY = 'carteira-bdr';
 const vazio = { ops: [], historico: [], precos: {}, variacao: {}, nomes: {}, indices: {}, token: '', atualizado: null,
@@ -1860,11 +1861,16 @@ function grafico(p, encerrados) {
   const cols = comboAtivos(p, tks), todos = cols === tks || cols.length === tks.length;
   // encerrados: só os dias em que algum dos ativos escolhidos ainda estava na carteira
   const base = encerrados || valor ? h.filter(s => cols.some(t => tem(s, t))) : soAbertos ? h.filter(s => cols.some(t => s.data >= ciclo[t])) : h; // Ativos Abertos: começa na compra mais antiga das posições abertas
-  const meses = [...new Set(base.map(s => s.data.slice(0, 7)))];
+  // valor: ativo vendido por completo e marcado no Dash.: depois da venda, a linha continua com os fechamentos do Dash. (a.fech)
+  const depoisVenda = t => { const a = valor && fimDe[t] && db.dash.find(x => x.ticker === t && !x.off);
+    return a ? Object.entries(a.fech || {}).filter(([d]) => d > fimDe[t]) : []; };
+  const extras = [...new Set(cols.flatMap(t => depoisVenda(t).map(([d]) => d)))].filter(d => !base.some(s => s.data === d));
+  const meses = [...new Set([...base.map(s => s.data), ...extras].sort().map(d => d.slice(0, 7)))];
   const ini = $(p + 'Ini').value, fim = $(p + 'Fim').value;
   $(p + 'Ini').innerHTML = opcao('', 'Todos os meses', !ini) + meses.map(m => opcao(m, nomeMes(m), m === ini)).join('');
   $(p + 'Fim').innerHTML = opcao('', 'Todos os meses', !fim) + meses.map(m => opcao(m, nomeMes(m), m === fim)).join('');
-  const dias = base.filter(s => (!ini || s.data.slice(0, 7) >= ini) && (!fim || s.data.slice(0, 7) <= fim));
+  const dias = [...base, ...extras.map(d => ({ data: d, v: {} }))].sort((a, b) => a.data.localeCompare(b.data))
+    .filter(s => (!ini || s.data.slice(0, 7) >= ini) && (!fim || s.data.slice(0, 7) <= fim));
   const pctDe = x => x ? (x[0] - x[1]) / x[1] : null;
   // carteira ("Todos", sem realizados): só os ativos em aberto hoje, cada um desde a compra que abriu a posição atual
   const entra = (s, t) => encerrados ? cols.includes(t) && tem(s, t) : !!ciclo[t] && s.data >= ciclo[t] && acao(t);
@@ -1895,8 +1901,9 @@ function grafico(p, encerrados) {
     for (const o of db.ops) if (o.ticker === t && (o.tipo === 'V' || (aberto.has(t) && o.data >= ciclo[t]))) {
       const k = o.data + o.tipo, a = m.get(k) || { data: o.data, tipo: o.tipo, q: 0, v: 0 }; a.q += o.qtd; a.v += o.qtd * o.preco; m.set(k, a); }
     return [...m.values()].map(a => ({ data: a.data, tipo: a.tipo, preco: a.v / a.q })); };
-  const series = valor ? cols.map((t, i) => ({ nome: t, cor: `var(--s${i % 8 + 1})`, traco: i >= 8, ...recorde(t), ops: opsDo(t),
-      vals: dias.map(s => precoDia(s, t)) }))
+  const series = valor ? cols.map((t, i) => { const dv = Object.fromEntries(depoisVenda(t)), vals = dias.map(s => precoDia(s, t));
+      return { nome: t, cor: `var(--s${i % 8 + 1})`, traco: i >= 8, ...recorde(t), ops: opsDo(t), vals,
+        valsD: dias.map((s, j) => dv[s.data] ?? (fimDe[t] === s.data && Object.keys(dv).length ? vals[j] : null)) }; })
     : todos ? [{ nome: encerrados ? 'Encerrados' : comReal ? 'Carteira com realizados' : 'Ativos em aberto', cor: 'var(--s1)', vals: dias.map(comReal ? totalReal : total) }]
     : cols.slice(0, 8).map((t, i) => ({ nome: t, cor: `var(--s${i + 1})`, vals: dias.map(s => tem(s, t) && (!soAbertos || s.data >= ciclo[t]) ? pctDe(s.v[t]) : null) }));
   $(p + 'Aviso').textContent = !valor && !todos && cols.length > 8 ? `Mostrando os 8 primeiros de ${cols.length} ativos escolhidos.` : '';
@@ -1909,10 +1916,10 @@ function grafico(p, encerrados) {
   // Excel e PDF deste gráfico: uma coluna por linha do gráfico, um dia por linha da tabela; valores reais (sem o olhinho)
   const chave = 'graf' + p.toUpperCase();
   tabelas[chave] = !dias.length || !series.length ? null : [['Data', ...series.map(x => x.nome)],
-    ...dias.map((d, i) => [d.data.split('-').reverse().join('/'), ...series.map(x => x.vals[i] == null ? '' : valor ? xR(x.vals[i]) : xP(x.vals[i]))])];
+    ...dias.map((d, i) => [d.data.split('-').reverse().join('/'), ...series.map(x => { const v = x.vals[i] ?? x.valsD?.[i]; return v == null ? '' : valor ? xR(v) : xP(v); })])];
   graficosPdf[chave] = { titulo: $(p + 'Titulo').textContent, tipo: 'linha', zero: !valor, rotulos: dias.map(d => d.data.slice(8) + '/' + d.data.slice(5, 7)),
     fmtY: valor ? v => 'R$ ' + v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%',
-    series: series.map(x => ({ nome: x.nome, cor: hexDe(x.cor), vals: x.vals, traco: x.traco })),
+    series: series.map(x => ({ nome: x.nome, cor: hexDe(x.cor), vals: x.vals.map((v, i) => v ?? x.valsD?.[i] ?? null), traco: x.traco })),
     pontos: !valor ? [] : series.flatMap(x => [[x.alto, '#15803d'], [x.baixo, '#b42318'], ...x.ops.map(o => [{ data: o.data, v: o.preco }, o.tipo === 'V' ? COR_VENDA : COR_COMPRA])]
       .map(([r, c]) => r && { i: dias.findIndex(d => d.data === r.data), v: r.v, cor: c })).filter(o => o && o.i >= 0),
     marcas: valor ? MARCAS_PRECO : null };
@@ -1920,7 +1927,7 @@ function grafico(p, encerrados) {
   $(p + 'Dica').hidden = true;
   if (!W) return; // aba escondida: desenha quando abrir
   const noPeriodo = new Set(dias.map(d => d.data));
-  const todosVals = series.flatMap(s => [...s.vals, ...(s.ops || []).filter(o => noPeriodo.has(o.data)).map(o => o.preco)]).filter(v => v != null);
+  const todosVals = series.flatMap(s => [...s.vals, ...(s.valsD || []), ...(s.ops || []).filter(o => noPeriodo.has(o.data)).map(o => o.preco)]).filter(v => v != null);
   if (!dias.length || !todosVals.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${valor && !cols.length ? 'Escolha um ou mais ativos (ou Todos) no filtro.' : encerrados && !tks.length ? 'Nenhum ativo encerrado ainda.' : 'Sem dados nesse período.'}</text>`; return; }
   // %: a escala sempre mostra o 0%; R$: só a faixa dos valores, com passos redondos (1, 2 ou 5 × 10ⁿ)
   let min = valor ? Math.min(...todosVals) : Math.min(0, ...todosVals), max = valor ? Math.max(...todosVals) : Math.max(0, ...todosVals);
@@ -1949,7 +1956,8 @@ function grafico(p, encerrados) {
       `<clipPath id="${p}Abaixo"><rect x="0" y="${z}" width="${W}" height="${H - z}"/></clipPath>` +
       `<path class="linha" stroke="var(--s1)" clip-path="url(#${p}Acima)" d="${d}"/>` +
       `<path class="linha" stroke="var(--s8)" clip-path="url(#${p}Abaixo)" d="${d}"/>`;
-  } else g += series.map(s => `<path class="linha" stroke="${s.cor}"${s.traco ? ' stroke-dasharray="5 4"' : ''} d="${caminho(s)}"/>`).join('');
+  } else g += series.map(s => `<path class="linha" stroke="${s.cor}"${s.traco ? ' stroke-dasharray="5 4"' : ''} d="${caminho(s)}"/>` +
+    (s.valsD?.some(v => v != null) ? `<path class="linha" stroke="${s.cor}" stroke-dasharray="1.5 3.5" d="${caminho({ vals: s.valsD })}"/>` : '')).join('');
   if (valor) g += series.flatMap(s => [[s.alto, 'var(--up)', 'Maior preço'], [s.baixo, 'var(--dn)', 'Menor preço']].map(([r, c, txt]) => {
     const i = r ? dias.findIndex(d => d.data === r.data) : -1; // fora do período filtrado: não aparece
     return i < 0 ? '' : `<circle class="recorde" r="4.5" cx="${x(i)}" cy="${y(r.v)}" fill="${c}"><title>${esc(s.nome)} – ${txt} do histórico: ${brl(r.v)} em ${r.data.split('-').reverse().join('/')}</title></circle>`;
@@ -1964,10 +1972,11 @@ function grafico(p, encerrados) {
     const i = Math.max(0, Math.min(n - 1, Math.round(n === 1 ? 0 : (px - L) / ((W - L - R) / (n - 1)))));
     $(p + 'Mira').setAttribute('x1', x(i)); $(p + 'Mira').setAttribute('x2', x(i)); $(p + 'Mira').setAttribute('visibility', 'visible');
     const corPonto = (s, v) => series.length === 1 && !valor ? (v < 0 ? 'var(--s8)' : 'var(--s1)') : s.cor;
-    $(p + 'Pontos').innerHTML = series.map(s => s.vals[i] == null ? '' : `<circle class="ponto" r="4" cx="${x(i)}" cy="${y(s.vals[i])}" fill="${corPonto(s, s.vals[i])}"/>`).join('');
+    const vDe = s => s.vals[i] ?? s.valsD?.[i];
+    $(p + 'Pontos').innerHTML = series.map(s => vDe(s) == null ? '' : `<circle class="ponto" r="4" cx="${x(i)}" cy="${y(vDe(s))}" fill="${corPonto(s, vDe(s))}"/>`).join('');
     const d = $(p + 'Dica'); d.hidden = false;
-    d.innerHTML = `<b>${dias[i].data.split('-').reverse().join('/')}</b><br>` + series.filter(s => !valor || s.vals[i] != null).map(s =>
-      `<i class="marca" style="background:${corPonto(s, s.vals[i])}"></i>${esc(s.nome)}: ` + (valor ? `<b>${s.vals[i] == null ? '—' : brl(s.vals[i])}</b>${s.alto?.data === dias[i].data ? ' <b class="up">▲ maior</b>' : ''}${s.baixo?.data === dias[i].data ? ' <b class="dn">▼ menor</b>' : ''}${s.ops.filter(o => o.data === dias[i].data).map(o => ` · <b style="color:${o.tipo === 'V' ? COR_VENDA : COR_COMPRA}">${o.tipo === 'V' ? 'venda' : 'compra'} ${brl(o.preco)}</b>`).join('')}` : `<b class="${cor(s.vals[i])}">${pct(s.vals[i])}</b>`)).join('<br>');
+    d.innerHTML = `<b>${dias[i].data.split('-').reverse().join('/')}</b><br>` + series.filter(s => !valor || vDe(s) != null).map(s =>
+      `<i class="marca" style="background:${corPonto(s, s.vals[i])}"></i>${esc(s.nome)}: ` + (valor ? `<b>${vDe(s) == null ? '—' : brl(vDe(s))}</b>${s.vals[i] == null && s.valsD?.[i] != null ? ' <small class="mut">(Dash., depois da venda)</small>' : ''}${s.alto?.data === dias[i].data ? ' <b class="up">▲ maior</b>' : ''}${s.baixo?.data === dias[i].data ? ' <b class="dn">▼ menor</b>' : ''}${s.ops.filter(o => o.data === dias[i].data).map(o => ` · <b style="color:${o.tipo === 'V' ? COR_VENDA : COR_COMPRA}">${o.tipo === 'V' ? 'venda' : 'compra'} ${brl(o.preco)}</b>`).join('')}` : `<b class="${cor(s.vals[i])}">${pct(s.vals[i])}</b>`)).join('<br>');
     d.style.left = Math.max(0, Math.min(W - d.offsetWidth, x(i) + (x(i) > W / 2 ? -d.offsetWidth - 10 : 10))) + 'px';
   };
   svg.onpointerdown = svg.onpointermove = mostrar;
@@ -2542,6 +2551,8 @@ function dashAplicar(a, q) {
     pregao: q.regularMarketTime ? pregaoDe(q.regularMarketTime) : null,
     dia: q.regularMarketChangePercent == null ? null : q.regularMarketChangePercent / 100,
     dias: diasDoMes(q.historicalDataPrice || []), em: new Date().toISOString(),
+    // fechamentos acumulados (vão no backup): continuam a linha do ativo vendido no gráfico Preço dos ativos
+    fech: { ...juntaFechamentos(a.fech, q.historicalDataPrice), ...(q.regularMarketTime && q.regularMarketPrice != null && { [pregaoDe(q.regularMarketTime)]: q.regularMarketPrice }) },
     meses: { ...a.meses, ...mesesFechados(q.historicalDataPrice || [], hoje()) } }, // histórico mensal: só cresce, e vai no backup
     variacoes(q.regularMarketPrice, q.historicalDataPrice || [], hoje()));
 }

@@ -257,5 +257,13 @@ assert.strictEqual(posicoes(opsCiclo, {}).find(p => p.ticker === 'SPCX34').qtd, 
     const pdf = Buffer.from(k.pdfDeDesenho(g)).toString('latin1');
     assert.ok(pdf.startsWith('%PDF-1.4') && pdf.includes('/Count 2') && pdf.includes(`/MediaBox [0 0 ${k.A4P[0]} ${k.A4P[1]}]`) && pdf.trim().endsWith('%%EOF'));
   }
+  // fechamentos do Dash. acumulados: junta, sobrescreve o mesmo dia, guarda só os últimos dias
+  {
+    const d = sec => Date.UTC(2026, 10, sec, 18) / 1000; // 18h UTC = 15h de Brasília
+    let f = k.juntaFechamentos(null, [{ date: d(3), close: 10 }, { date: d(4), close: 11 }, { date: d(5), close: null }]);
+    assert.deepStrictEqual(f, { '2026-11-03': 10, '2026-11-04': 11 });
+    f = k.juntaFechamentos(f, [{ date: d(4), close: 12 }, { date: d(6), close: 13 }], 2);
+    assert.deepStrictEqual(f, { '2026-11-04': 12, '2026-11-06': 13 });
+  }
   console.log('ok');
 })();
