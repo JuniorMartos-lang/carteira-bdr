@@ -342,7 +342,194 @@ function candidatosEua(bdr, ia) {
 // BDR: 4 letras/números + 31 a 39 (ex.: NVDC34, M1TA34, ROXO34)
 const ehBdr = t => /^[A-Z0-9]{4}3[1-9]$/.test(t);
 
+
+// ===== PDF A4 (copiado do Controle Diário, sem biblioteca): páginas = listas de desenho (txt, lin, ret, circ) =====
+// --- PDF A4 de verdade (texto em Helvetica, sem biblioteca) ---
+// Desenho em pontos (A4 = 595,28 x 841,89), com y de baixo para cima como no PDF. Cada pagina e uma lista de
+// operacoes (txt, lin, ret, circ) que viram o arquivo (pdfDeDesenho) ou imagens para o visualizador do app.
+const A4 = [595.28, 841.89];
+const LARG_HELV = (() => {
+  const w = {}, asc = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~';
+  const lw = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015,
+    667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333,
+    556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
+  [...asc].forEach((c, i) => { w[c] = lw[i]; });
+  return w;
+})();
+// Largura do texto na Helvetica (negrito um pouco mais largo); letra acentuada mede como a sem acento.
+function largTexto(t, tam, negrito) {
+  return [...t].reduce((s, c) => s + (LARG_HELV[c] ?? LARG_HELV[c.normalize('NFD')[0]] ?? 600), 0) * tam / 1000 * (negrito ? 1.07 : 1);
+}
+function quebrarTexto(t, tam, max, negrito) {
+  const linhas = [];
+  let atual = '';
+  for (const p of String(t).split(/\s+/).filter(Boolean)) {
+    const tenta = atual ? atual + ' ' + p : p;
+    if (largTexto(tenta, tam, negrito) <= max || !atual) atual = tenta; else { linhas.push(atual); atual = p; }
+  }
+  if (atual) linhas.push(atual);
+  return linhas.length ? linhas : [''];
+}
+// Página deitada (A4 paisagem), para tabelas largas e gráficos
+const A4P = [A4[1], A4[0]];
+const PALETA_PDF = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948']; // mesmas cores dos gráficos (tema claro)
+const CORES_PDF = { CINZA: '#565959', PRETO: '#0f1111', GRADE: '#dde3e6', CAB: '#e6f0f1', ZEBRA: '#f6f9fa', VERDE: '#15803d', VERMELHO: '#b42318', PRI: '#1e3a5f' };
+// número no formato do app ("1234,56", "-3,5%") alinhado à direita na tabela
+const ehNumeroPdf = s => /^[-−+]?\d[\d.]*(,\d+)?%?$/.test(String(s).trim());
+// Páginas de uma tabela: T = { titulo, sub, cab: [textos], linhas: [[textos]], total: última linha em negrito }.
+// Escolhe a página em pé ou deitada pela largura; se nem deitada couber, diminui a letra (até 5) e, por fim, corta com "…".
+// O cabeçalho da tabela se repete em cada página. Sem rodapé (comRodapePdf põe em todas no fim).
+function paginasTabela(T) {
+  const M = 36, BASE = 8, cab = T.cab.map(String), linhas = T.linhas.map(l => cab.map((_, j) => String(l[j] ?? '')));
+  const larg = (j, tam) => Math.max(largTexto(cab[j], tam, true), ...linhas.map((l, i) => largTexto(l[j], tam, T.total && i === linhas.length - 1))) + tam * 1.4;
+  const somaBase = cab.reduce((s, _, j) => s + larg(j, BASE), 0);
+  const tamPg = somaBase <= A4[0] - 2 * M ? A4 : A4P, LARG = tamPg[0] - 2 * M;
+  const tam = Math.max(5, Math.min(BASE, BASE * LARG / somaBase));
+  let w = cab.map((_, j) => larg(j, tam)); const soma = w.reduce((a, b) => a + b, 0);
+  if (soma > LARG) w = w.map(x => x * LARG / soma); // ainda não coube: corta o texto das células
+  else if (tamPg === A4P || soma < LARG) w = w.map(x => x + (LARG - soma) / w.length); // sobra: distribui
+  const dir = cab.map((_, j) => { const v = linhas.map(l => l[j]).filter(s => s.trim()); return v.length > 0 && v.filter(ehNumeroPdf).length >= v.length / 2; });
+  const H = tam * 1.9, xs = w.map((_, j) => M + w.slice(0, j).reduce((a, b) => a + b, 0));
+  const corta = (s, tamT, max, neg) => { if (largTexto(s, tamT, neg) <= max) return s; let t = s; while (t && largTexto(t + '…', tamT, neg) > max) t = t.slice(0, -1); return t + '…'; };
+  const paginas = []; let pg, y;
+  const txt = (s, x, yy, tamT, o = {}) => pg.push({ t: 'txt', s, x: o.dir ? x - largTexto(s, tamT, o.negrito) : x, y: yy, tam: tamT, negrito: !!o.negrito, cor: o.cor || CORES_PDF.PRETO });
+  const linha = (cel, neg) => cel.forEach((s, j) => { const pad = tam * 0.7, max = w[j] - 2 * pad, t = corta(s, tam, max, neg);
+    txt(t, dir[j] ? xs[j] + w[j] - pad : xs[j] + pad, y - H * 0.66, tam, { negrito: neg, dir: dir[j] }); });
+  const cabecalho = () => { pg.push({ t: 'ret', x: M, y: y - H, w: LARG, h: H, cor: CORES_PDF.CAB, fundo: CORES_PDF.CAB, raio: 3 }); linha(cab, true); y -= H; };
+  const nova = cont => {
+    pg = []; pg.tam = tamPg; paginas.push(pg); y = tamPg[1] - M;
+    txt(T.titulo + (cont ? ' (continuação)' : ''), M, y - 14, cont ? 12 : 16, { negrito: true, cor: CORES_PDF.PRI }); y -= cont ? 24 : 30;
+    if (T.sub && !cont) { txt(corta(T.sub, 9, LARG, false), M, y, 9, { cor: CORES_PDF.CINZA }); y -= 16; }
+    cabecalho();
+  };
+  nova(false);
+  if (!linhas.length) txt('Nada para mostrar com os filtros atuais.', M, y - 14, 9, { cor: CORES_PDF.CINZA });
+  linhas.forEach((l, i) => {
+    if (y - H < M + 26) nova(true);
+    const tot = T.total && i === linhas.length - 1;
+    if (tot) pg.push({ t: 'lin', x1: M, y1: y, x2: M + LARG, y2: y, cor: CORES_PDF.PRETO, esp: 0.8 });
+    else if (i % 2) pg.push({ t: 'ret', x: M, y: y - H, w: LARG, h: H, cor: CORES_PDF.ZEBRA, fundo: CORES_PDF.ZEBRA, raio: 0 });
+    linha(l, tot); y -= H;
+  });
+  return paginas;
+}
+// Página de um gráfico (A4 deitada): G = { titulo, sub, tipo: 'linha' | 'barra', rotulos: [eixo X], fmtY(v),
+//   series: [{ nome, cor, vals: [números ou null], traco, cores: [cor de cada barra] }], pontos: [{ i, v, cor }] }
+function paginaGrafico(G) {
+  const [W, H] = A4P, M = 36, pg = []; pg.tam = A4P;
+  const txt = (s, x, y, tam, o = {}) => pg.push({ t: 'txt', s: String(s), x: o.dir ? x - largTexto(String(s), tam, o.negrito) : o.meio ? x - largTexto(String(s), tam, o.negrito) / 2 : x, y, tam, negrito: !!o.negrito, cor: o.cor || CORES_PDF.PRETO });
+  const lin = (x1, y1, x2, y2, cor, esp) => pg.push({ t: 'lin', x1, y1, x2, y2, cor, esp });
+  let topo = H - M;
+  txt(G.titulo, M, topo - 14, 16, { negrito: true, cor: CORES_PDF.PRI }); topo -= 30;
+  // legenda das bolinhas (G.marcas = [[cor, nome]]), no canto direito, abaixo do título
+  if (G.marcas) { let x = W - M;
+    for (const [cor, nome] of [...G.marcas].reverse()) { x -= largTexto(nome, 8.5); txt(nome, x, topo + 2, 8.5, { cor: CORES_PDF.CINZA }); x -= 9;
+      pg.push({ t: 'circ', cx: x, cy: topo + 5, r: 3.5, cor }); x -= 14; }
+    topo -= 12; }
+  if (G.sub) { txt(G.sub, M, topo, 9, { cor: CORES_PDF.CINZA }); topo -= 16; }
+  // legenda (linhas): traço colorido + nome, quebrando a linha quando não cabe
+  if (G.tipo === 'linha' && G.series.length > 1) {
+    let x = M;
+    for (const s of G.series) { const lw = 18 + largTexto(s.nome, 8.5) + 14;
+      if (x + lw > W - M) { x = M; topo -= 13; }
+      lin(x, topo + 3, x + 12, topo + 3, s.cor, s.traco ? 1 : 2.2); txt(s.nome, x + 16, topo, 8.5); x += lw; }
+    topo -= 16;
+  }
+  const vals = G.series.flatMap(s => s.vals).filter(v => v != null);
+  const x0 = M + 58, x1 = W - M - 8, y0 = M + 46, y1 = topo - 6;
+  if (!vals.length) { txt('Sem dados com os filtros atuais.', M, y1 - 20, 10, { cor: CORES_PDF.CINZA }); return pg; }
+  let min = Math.min(...vals), max = Math.max(...vals);
+  if (G.tipo === 'barra' || G.zero) { min = Math.min(0, min); max = Math.max(0, max); }
+  const bruto = max - min || Math.abs(max) || 1, ordem = 10 ** Math.floor(Math.log10(bruto)), passo = [0.1, 0.2, 0.5, 1, 2, 5].map(a => a * ordem).find(p => bruto / p <= 6);
+  min = Math.floor(min / passo) * passo; max = Math.ceil(max / passo) * passo; if (max <= min) max = min + passo;
+  const Y = v => y0 + (v - min) / (max - min) * (y1 - y0);
+  for (let v = min; v <= max + passo / 2; v += passo) {
+    const z = Math.abs(v) < passo / 2;
+    lin(x0, Y(v), x1, Y(v), z ? CORES_PDF.CINZA : CORES_PDF.GRADE, z ? 0.8 : 0.5);
+    txt(G.fmtY(Math.abs(v) < passo / 1e6 ? 0 : v), x0 - 6, Y(v) - 3, 8, { dir: true, cor: CORES_PDF.CINZA });
+  }
+  const n = G.rotulos.length;
+  if (G.tipo === 'linha') {
+    const X = i => n === 1 ? (x0 + x1) / 2 : x0 + i * (x1 - x0) / (n - 1);
+    const marcas = Math.min(n, 12);
+    for (let k = 0; k < marcas; k++) { const i = marcas === 1 ? 0 : Math.round(k * (n - 1) / (marcas - 1)); txt(G.rotulos[i], X(i), y0 - 14, 7.5, { meio: true, cor: CORES_PDF.CINZA }); }
+    for (const s of G.series) s.vals.forEach((v, i) => { const a = s.vals[i - 1];
+      if (i && v != null && a != null && (!s.traco || i % 2)) lin(X(i - 1), Y(a), X(i), Y(v), s.cor, s.traco ? 1.1 : 1.5); });
+    for (const p of G.pontos || []) pg.push({ t: 'circ', cx: X(p.i), cy: Y(p.v), r: 3.2, cor: p.cor });
+  } else {
+    const slot = (x1 - x0) / Math.max(n, 1), bw = Math.min(26, slot * 0.62), s = G.series[0], tamR = Math.min(8, Math.max(5, slot / 6));
+    s.vals.forEach((v, i) => { if (v == null) return; const cx = x0 + slot * (i + 0.5), a = Y(Math.max(v, 0)), b = Y(Math.min(v, 0));
+      const c = (s.cores || [])[i] || (v >= 0 ? CORES_PDF.VERDE : CORES_PDF.VERMELHO);
+      pg.push({ t: 'ret', x: cx - bw / 2, y: b, w: bw, h: Math.max(a - b, 1), cor: c, fundo: c, raio: 1.5 });
+      txt(G.fmtRotulo ? G.fmtRotulo(v) : G.fmtY(v), cx, v >= 0 ? a + 3 : b - 9, tamR, { meio: true });
+      let r = G.rotulos[i]; while (r.length > 1 && largTexto(r, tamR) > slot - 2) r = r.slice(0, -1);
+      txt(r, cx, y0 - 12 - (n > 18 && i % 2 ? 9 : 0), tamR, { meio: true, cor: CORES_PDF.CINZA }); });
+  }
+  return pg;
+}
+// Rodapé em todas as páginas: "Carteira BDR · nome · gerado em dd/mm/aaaa" e "Página X de Y".
+function comRodapePdf(paginas, rodape, geradoEm) {
+  const d = String(geradoEm || ''), data = d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '';
+  paginas.forEach((p, i) => {
+    const [W] = p.tam || A4, M = 36;
+    p.push({ t: 'lin', x1: M, y1: M + 12, x2: W - M, y2: M + 12, cor: '#e3e6e6', esp: 0.6 });
+    p.push({ t: 'txt', s: `Carteira BDR  ·  ${rodape}${data ? '  ·  gerado em ' + data : ''}`, x: M, y: M, tam: 8, negrito: false, cor: CORES_PDF.CINZA });
+    const s = `Página ${i + 1} de ${paginas.length}`;
+    p.push({ t: 'txt', s, x: W - M - largTexto(s, 8), y: M, tam: 8, negrito: false, cor: CORES_PDF.CINZA });
+  });
+  return paginas;
+}
+// Relatório de uma tabela (Exportar → PDF): R = { titulo, sub, cab, linhas, total, geradoEm }
+function relatorioTabela(R) { return comRodapePdf(paginasTabela(R), R.titulo, R.geradoEm); }
+// Relatório de um gráfico: a página do gráfico (deitada) e, depois, a tabela com os números dele (R.tabela = { cab, linhas })
+function relatorioGrafico(R) {
+  const pags = [paginaGrafico(R)];
+  if (R.tabela && R.tabela.linhas.length) pags.push(...paginasTabela({ titulo: R.titulo + ' – dados', cab: R.tabela.cab, linhas: R.tabela.linhas, total: R.tabela.total }));
+  return comRodapePdf(pags, R.titulo, R.geradoEm);
+}
+// Monta o arquivo PDF das paginas desenhadas. Texto em WinAnsi (cp1252), gravado em hexadecimal.
+function pdfDeDesenho(paginas) {
+  const CP = { '€': 0x80, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99 };
+  const hex = (t) => '<' + [...t].map((c) => { const n = CP[c] ?? c.charCodeAt(0); return (n < 256 ? n : 63).toString(16).padStart(2, '0'); }).join('') + '>';
+  const rgb = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
+  const f = (n) => Number(n.toFixed(2));
+  const op = (o) => {
+    if (o.t === 'txt') return `BT /${o.negrito ? 'F2' : 'F1'} ${o.tam} Tf ${rgb(o.cor)} rg ${f(o.x)} ${f(o.y)} Td ${hex(o.s)} Tj ET`;
+    if (o.t === 'lin') return `${rgb(o.cor)} RG ${o.esp} w ${f(o.x1)} ${f(o.y1)} m ${f(o.x2)} ${f(o.y2)} l S`;
+    if (o.t === 'circ') {
+      const { cx, cy, r } = o, k = r * 0.552;
+      return `${rgb(o.cor)} rg ${f(cx + r)} ${f(cy)} m ${f(cx + r)} ${f(cy + k)} ${f(cx + k)} ${f(cy + r)} ${f(cx)} ${f(cy + r)} c ${f(cx - k)} ${f(cy + r)} ${f(cx - r)} ${f(cy + k)} ${f(cx - r)} ${f(cy)} c ${f(cx - r)} ${f(cy - k)} ${f(cx - k)} ${f(cy - r)} ${f(cx)} ${f(cy - r)} c ${f(cx + k)} ${f(cy - r)} ${f(cx + r)} ${f(cy - k)} ${f(cx + r)} ${f(cy)} c f`;
+    }
+    const { x, y, w, h } = o, r = Math.min(o.raio, h / 2, w / 2), k = r * 0.552;
+    const p = [`${f(x + r)} ${f(y)} m`, `${f(x + w - r)} ${f(y)} l`, `${f(x + w - r + k)} ${f(y)} ${f(x + w)} ${f(y + r - k)} ${f(x + w)} ${f(y + r)} c`, `${f(x + w)} ${f(y + h - r)} l`,
+      `${f(x + w)} ${f(y + h - r + k)} ${f(x + w - r + k)} ${f(y + h)} ${f(x + w - r)} ${f(y + h)} c`, `${f(x + r)} ${f(y + h)} l`, `${f(x + r - k)} ${f(y + h)} ${f(x)} ${f(y + h - r + k)} ${f(x)} ${f(y + h - r)} c`,
+      `${f(x)} ${f(y + r)} l`, `${f(x)} ${f(y + r - k)} ${f(x + r - k)} ${f(y)} ${f(x + r)} ${f(y)} c h`].join(' ');
+    return o.fundo ? `${rgb(o.fundo)} rg ${rgb(o.cor)} RG 0.6 w ${p} B` : `${rgb(o.cor)} RG 0.6 w ${p} S`;
+  };
+  const objs = [];
+  const add = (s) => { objs.push(s); return objs.length; };
+  const cat = add(''), pags = add('');
+  const f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids = paginas.map((p) => {
+    const corpo = p.map(op).join('\n');
+    const c = add(`<< /Length ${corpo.length} >>\nstream\n${corpo}\nendstream`);
+    return add(`<< /Type /Page /Parent ${pags} 0 R /MediaBox [0 0 ${(p.tam || A4)[0]} ${(p.tam || A4)[1]}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`);
+  });
+  objs[cat - 1] = `<< /Type /Catalog /Pages ${pags} 0 R >>`;
+  objs[pags - 1] = `<< /Type /Pages /Kids [${kids.map((k) => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  // Tudo e ASCII (o texto vai em hexadecimal), entao o tamanho em bytes e o numero de caracteres.
+  let out = '%PDF-1.4\n';
+  const offs = objs.map((o, i) => { const at = out.length; out += `${i + 1} 0 obj\n${o}\nendobj\n`; return at; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Uint8Array.from(out, (c) => c.charCodeAt(0));
+}
+
+
 if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
   protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio,
   chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido,
-  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua };
+  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua,
+  A4, A4P, largTexto, quebrarTexto, pdfDeDesenho, paginasTabela, paginaGrafico, relatorioTabela, relatorioGrafico, PALETA_PDF };

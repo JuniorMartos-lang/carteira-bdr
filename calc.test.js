@@ -232,5 +232,30 @@ assert.strictEqual(posicoes(opsCiclo, {}).find(p => p.ticker === 'SPCX34').qtd, 
   assert.deepStrictEqual(k.candidatosEua('SPCX34', null), ['SPCX', 'SPC']);
   assert.deepStrictEqual(k.candidatosEua('M1TA34', 'Meta Platforms'), ['MTA']);
   assert.ok(k.ehBdr('NVDC34') && k.ehBdr('M1TA34') && !k.ehBdr('IVVB11') && !k.ehBdr('PETR4'));
+  // PDF (Exportar → PDF): tabela estreita em pé, larga deitada; muitas linhas viram várias páginas com rodapé "Página X de Y"
+  {
+    const est = k.relatorioTabela({ titulo: 'Resumo', cab: ['Ativo', 'Lucro R$'], linhas: [['NVDC34', '-7016,84'], ['Total', '1622,96']], total: true, geradoEm: '2026-12-13' });
+    assert.strictEqual(est.length, 1); assert.strictEqual(est[0].tam, k.A4);
+    assert.ok(est[0].some(o => o.t === 'txt' && o.s === 'Página 1 de 1') && est[0].some(o => o.s && o.s.includes('gerado em 13/12/2026')));
+    const larga = k.relatorioTabela({ titulo: 'Diário', cab: Array.from({ length: 20 }, (_, j) => 'Coluna ' + j), linhas: [Array(20).fill('12345,67')] });
+    assert.strictEqual(larga[0].tam, k.A4P, 'tabela larga vai deitada');
+    const muitas = k.relatorioTabela({ titulo: 'Lançamentos', cab: ['Data', 'Valor'], linhas: Array.from({ length: 200 }, (_, j) => ['01/12/2026', String(j)]) });
+    assert.ok(muitas.length > 1 && muitas.at(-1).some(o => o.s === `Página ${muitas.length} de ${muitas.length}`));
+    assert.ok(muitas[1].some(o => o.s === 'Lançamentos (continuação)'), 'cabeçalho repete');
+    // número à direita, texto à esquerda
+    const tx = est[0].filter(o => o.t === 'txt'), a = tx.find(o => o.s === 'NVDC34'), n = tx.find(o => o.s === '-7016,84');
+    assert.ok(a.x < 100 && n.x > 200);
+    const g = k.relatorioGrafico({ titulo: 'Preço', tipo: 'linha', rotulos: ['01/12', '02/12', '03/12'], fmtY: v => String(v),
+      series: [{ nome: 'NVDC34', cor: '#2a78d6', vals: [15, null, 16] }, { nome: 'SPCX34', cor: '#eb6834', vals: [50, 51, 52] }],
+      pontos: [{ i: 2, v: 52, cor: '#15803d' }], tabela: { cab: ['Data', 'NVDC34', 'SPCX34'], linhas: [['01/12', '15', '50']] }, geradoEm: '2026-12-13' });
+    assert.strictEqual(g.length, 2); assert.strictEqual(g[0].tam, k.A4P);
+    assert.strictEqual(g[0].filter(o => o.t === 'lin' && o.cor === '#2a78d6' && o.esp === 1.5).length, 0, 'sem dado no meio: a linha não liga');
+    assert.strictEqual(g[0].filter(o => o.t === 'lin' && o.cor === '#eb6834' && o.esp === 1.5).length, 2);
+    assert.ok(g[0].some(o => o.t === 'circ' && o.cor === '#15803d'));
+    const b = k.relatorioGrafico({ titulo: 'Lucro', tipo: 'barra', rotulos: ['A', 'B'], fmtY: v => String(v), series: [{ vals: [10, -5] }] });
+    assert.strictEqual(b[0].filter(o => o.t === 'ret').length, 2);
+    const pdf = Buffer.from(k.pdfDeDesenho(g)).toString('latin1');
+    assert.ok(pdf.startsWith('%PDF-1.4') && pdf.includes('/Count 2') && pdf.includes(`/MediaBox [0 0 ${k.A4P[0]} ${k.A4P[1]}]`) && pdf.trim().endsWith('%%EOF'));
+  }
   console.log('ok');
 })();

@@ -226,17 +226,22 @@ label.check:has(input:disabled) { opacity:.5; }
 /* Gráficos: cores das linhas em ordem fixa (paleta validada para daltonismo), versão própria no modo escuro */
 .viz { --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948; }
 :root[data-theme=dark] .viz { --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767; }
-#gArea, #eArea { position:relative; margin-top:6px; touch-action:pan-y; }
-#gSvg, #eSvg { display:block; width:100%; height:240px; }
-#gSvg text, #eSvg text { fill:var(--mut); font-size:11px; }
-#gSvg .grade, #eSvg .grade { stroke:var(--bd); stroke-width:1; }
-#gSvg .zero, #eSvg .zero { stroke:var(--mut); stroke-width:1; }
-#gSvg .linha, #eSvg .linha { fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
-#gSvg .mira, #eSvg .mira { stroke:var(--mut); stroke-width:1; stroke-dasharray:3 3; }
-#gSvg .ponto, #eSvg .ponto { stroke:var(--card); stroke-width:2; }
-#gLegenda, #eLegenda { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin-top:6px; }
+#gArea, #eArea, #vArea { position:relative; margin-top:6px; touch-action:pan-y; }
+#gSvg, #eSvg, #vSvg { display:block; width:100%; height:240px; }
+#gSvg text, #eSvg text, #vSvg text { fill:var(--mut); font-size:11px; }
+#gSvg .grade, #eSvg .grade, #vSvg .grade { stroke:var(--bd); stroke-width:1; }
+#gSvg .zero, #eSvg .zero, #vSvg .zero { stroke:var(--mut); stroke-width:1; }
+#gSvg .linha, #eSvg .linha, #vSvg .linha { fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+#gSvg .mira, #eSvg .mira, #vSvg .mira { stroke:var(--mut); stroke-width:1; stroke-dasharray:3 3; }
+#gSvg .ponto, #eSvg .ponto, #vSvg .ponto { stroke:var(--card); stroke-width:2; }
+#vSvg .recorde { stroke:var(--card); stroke-width:1.5; }
+/* legenda das bolinhas do gráfico Preço dos ativos: abaixo do título, no canto direito */
+.marcasV { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 10px; font-size:11px; color:var(--mut); margin-top:4px; }
+.marcasV i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:-1px; }
+#gLegenda, #eLegenda, #vLegenda { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin-top:6px; }
 .marca { display:inline-block; width:12px; height:3px; border-radius:2px; vertical-align:middle; margin-right:4px; }
-#gDica, #eDica { position:absolute; top:0; pointer-events:none; background:var(--card); border:1px solid var(--bd); border-radius:8px;
+.marca.tracejada { -webkit-mask:repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px); mask:repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px); }
+#gDica, #eDica, #vDica { position:absolute; top:0; pointer-events:none; background:var(--card); border:1px solid var(--bd); border-radius:8px;
   padding:6px 8px; font-size:12px; line-height:1.5; box-shadow:0 2px 8px rgba(0,0,0,.15); white-space:nowrap; }
 .card.total { border:2px solid var(--pri); }
 /* botão "i" de ajuda e o quadro que ele abre */
@@ -286,6 +291,33 @@ input, select { border-radius:999px; padding-left:14px; padding-right:14px; }
 .combo .lista { border-radius:14px; }
 input:focus, select:focus, .combo summary:focus { outline:2px solid var(--pri); outline-offset:1px; }
 button.sec { background:var(--campo); color:var(--tx); border:1px solid transparent; }
+/* títulos das seções (como no Controle Diário): pílula colorida com ícone */
+h2.tit { display:flex; align-items:center; gap:8px; box-sizing:border-box; width:100%; padding:10px 16px; border-radius:20px;
+  background:var(--faixa); color:var(--tx); font-size:16px; }
+:root { --faixa:#fde2e2; } /* mesma cor da faixa dos títulos do Controle Diário (--atraso de lá) */
+:root[data-theme=dark] { --faixa:#4a2326; }
+h2.tit > span:first-of-type { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+h2.tit .info { flex:none; }
+/* dentro de um cartão: a faixa encosta nas bordas de cima do cartão, como no Controle Diário */
+h2.tit-card { width:auto; margin:-12px -14px 10px; border-radius:20px 20px 0 0; }
+.icoTit { flex:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+/* Excel e PDF lado a lado, cada um com o ícone do tipo de arquivo */
+.expLinha { display:flex; gap:8px; margin-top:10px; }
+.expLinha[hidden] { display:none; }
+.expLinha > button { flex:1 1 0; width:auto; margin:0; min-height:40px; padding:6px 8px; font-size:14px; display:flex; align-items:center; justify-content:center; }
+.icoArq { width:22px; height:22px; margin-right:6px; flex:none; }
+dialog { border:0; border-radius:20px; padding:18px; width:min(340px, calc(100vw - 32px)); background:var(--card); color:var(--tx); }
+dialog::backdrop { background:rgba(0,0,0,.5); }
+.botoesPdf { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.botoesPdf button { margin:0; }
+dialog#dPdfVer { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; padding:0; border-radius:0; background:#555; display:none; }
+dialog#dPdfVer[open] { display:flex; flex-direction:column; }
+.pdfVerTopo { padding:8px 12px; background:var(--card); }
+.pdfVerTopo small { display:block; margin-bottom:6px; overflow-wrap:anywhere; }
+.pdfVerBotoes { display:flex; gap:6px; }
+.pdfVerBotoes button { flex:1; min-height:36px; padding:4px 8px; margin:0; }
+#pdfPaginas { flex:1; overflow:auto; padding:10px; }
+#pdfPaginas img { display:block; width:100%; margin:0 auto 10px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.4); }
 button.sec.exp { background:color-mix(in srgb, var(--mut) 30%, var(--card)); } /* Exportar fica sobre o fundo da pagina: o tom de --campo sumia nele */
 h2 { color:var(--tx); font-weight:700; }
 th { color:var(--mut); }
@@ -425,7 +457,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
   <section id="tab-carteira" hidden>
     <label class="check" style="margin:0 0 8px"><input type="checkbox" id="cResAcoes"> Resumido Ações</label>
     <div id="lista"></div>
-    <button class="sec exp icl ic-exportar" data-exp="carteira" id="cResExp" hidden>Exportar para Excel</button>
+    <button class="sec exp" data-exp="carteira" id="cResExp" hidden>Exportar para Excel</button>
   </section>
 
   <section id="tab-iaAtivo" hidden>
@@ -457,9 +489,9 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
 
   <section id="tab-resumo">
     <div class="card" style="padding:6px 8px; overflow-x:auto"><label class="check" style="margin:2px 0 6px"><input type="checkbox" id="rsAcoes"> Somente Ações</label><table id="tResumo"></table></div>
-    <button class="sec exp icl ic-exportar" data-exp="resumo">Exportar para Excel</button>
+    <button class="sec exp" data-exp="resumo">Exportar para Excel</button>
     <p class="mut">Hoje % e Hoje R$: quanto a sua posição em cada ativo subiu ou caiu desde o pregão anterior. Ativo vendido por completo hoje fica no fim da tabela, marcado "vendida hoje", só neste dia: o Hoje conta o que ele rendeu até a venda e o Lucro do Total soma o lucro da venda (por isso, nesse dia, o Total fica diferente do Lucro da carteira no topo, que só tem as posições abertas).</p>
-    <h2>EUA fora do horário <button type="button" class="info" aria-expanded="false" aria-controls="extInfo" aria-label="Como funciona o quadro EUA fora do horário">i</button></h2>
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>EUA fora do horário</span> <button type="button" class="info" aria-expanded="false" aria-controls="extInfo" aria-label="Como funciona o quadro EUA fora do horário">i</button></h2>
     <div id="extInfo" class="ajuda" hidden>
       <ul>
         <li>Para cada BDR da carteira, o preço da ação original nos EUA no <b>after-hours</b> (depois do fechamento, até 20h de Nova York) ou no <b>pre-market</b> (antes da abertura), e quanto ela variou sobre o fechamento.</li>
@@ -471,14 +503,15 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
     </div>
     <div class="row" style="align-items:center; gap:8px"><button type="button" id="extAtualizar" style="flex:none" class="ic ic-atualizar">Atualizar EUA</button><span class="mut" id="extQuando"></span><span class="msg dn" id="extErro" style="flex-basis:100%"></span></div>
     <div class="card" style="padding:6px 8px"><table class="compacto" id="tExt" style="width:100%"></table><p class="mut" id="extHora" style="margin:6px 0 0; font-size:12px"></p></div>
-    <h2>Patrimônio total</h2>
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v9h14v-9"/><path d="M9 19v-5h6v5"/></svg><span>Patrimônio total</span></h2>
     <div class="card" style="padding:6px 8px"><table id="tPatrimonio"></table></div>
-    <button class="sec exp icl ic-exportar" data-exp="patrimonio">Exportar para Excel</button>
+    <button class="sec exp" data-exp="patrimonio">Exportar para Excel</button>
     <p class="mut">Patrimônio não aplicado (aba Aporte/Saque) + valor atual de cada ativo ou fundo em aberto.</p>
-    <h2>Alocação da carteira</h2>
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.6A9 9 0 0 1 21.4 9H15z"/></svg><span>Alocação da carteira</span></h2>
     <div class="row" style="justify-content:flex-start; gap:14px; margin-bottom:8px"><label class="check" style="margin:0"><input type="checkbox" id="alocBarras"> Gráfico Barras</label>
       <label class="check" style="margin:0"><input type="checkbox" id="alocSo" checked autocomplete="off"> Somente Alocado</label></div>
     <div class="card viz" id="aloc"></div>
+    <button class="sec exp" data-exp="alocacao">Exportar</button>
   </section>
 
   <section id="tab-lancar" hidden>
@@ -503,8 +536,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <div class="msg" id="fMsg"></div>
       <div class="botoes"><button class="ic ic-salvar">Salvar</button><button type="button" class="ic ic-limpar sec" id="fLimpar">Limpar</button><button type="button" class="ic ic-excluir perigo" id="fExcluir" hidden>Excluir</button></div>
     </form>
-    <div class="row" style="align-items:center"><h2>Lançamentos</h2>
-      <button type="button" class="info" aria-expanded="false" aria-controls="lancInfo" aria-label="Como usar os lançamentos">i</button></div>
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Lançamentos</span> <button type="button" class="info" aria-expanded="false" aria-controls="lancInfo" aria-label="Como usar os lançamentos">i</button></h2>
     <div id="lancInfo" class="ajuda" hidden>
         <b>Filtro de datas</b>
         <ul>
@@ -531,7 +563,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       </div>
     </div>
     <div class="card rolagem"><table id="ops" class="compacto"></table></div>
-    <button class="sec exp icl ic-exportar" data-exp="lancamentos">Exportar para Excel</button>
+    <button class="sec exp" data-exp="lancamentos">Exportar para Excel</button>
   </section>
 
   <section id="tab-aporte" hidden>
@@ -601,7 +633,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <div class="msg" id="aMsg"></div>
       <div class="botoes"><button class="ic ic-salvar">Salvar</button><button type="button" class="ic ic-limpar sec" id="aLimpar">Limpar</button><button type="button" class="ic ic-excluir perigo" id="aExcluir" hidden>Excluir</button></div>
     </form>
-    <h2>Aportes e saques</h2>
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4"/><path d="M17 4v16M13 16l4 4 4-4"/></svg><span>Aportes e saques</span></h2>
     <div class="card">
       <div class="datasTodos">
         <div><label for="aIni">Data inicial</label><input id="aIni" class="dataCampo" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off"></div>
@@ -648,7 +680,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <div id="dResInfo" class="ajuda" hidden>Marcado, a tabela mostra só <b>Data, Dia %, Dia R$, Total R$, Lucro % e Lucro R$</b>, sem as colunas de cada ativo, e cabe na tela do celular. Os totais continuam somando só os ativos escolhidos no filtro. O "Exportar para Excel" segue as mesmas colunas.</div>
     </div>
     <div class="card rolagem"><table id="tDiario"></table></div>
-    <button class="sec exp icl ic-exportar" data-exp="diario">Exportar para Excel</button>
+    <button class="sec exp" data-exp="diario">Exportar para Excel</button>
     <p class="mut">Cada ativo mostra o valor da posição no dia e, embaixo, o % de lucro acumulado. O app grava um registro por dia ao atualizar as cotações.</p>
   </section>
 
@@ -670,11 +702,12 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       </div>
     </div>
     <div class="card rolagem"><table id="tMensal"></table></div>
-    <button class="sec exp icl ic-exportar" data-exp="mensal">Exportar para Excel</button>
+    <button class="sec exp" data-exp="mensal">Exportar para Excel</button>
     <p class="mut">O app guarda o valor da carteira a cada atualização de cotação (um registro por dia). O lucro do mês é a diferença do lucro acumulado entre o fim de um mês e o fim do anterior.</p>
   </section>
 
   <section id="tab-graf" hidden>
+    <h2 class="tit" style="margin-top:4px"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 6-7"/></svg><span>Rentabilidade da carteira</span></h2>
     <div class="card">
       <label>Ativos</label>
       <details class="combo"><summary id="gResumo">Todos</summary><div id="gAtivos" class="lista"></div></details>
@@ -701,9 +734,10 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <div id="gArea"><svg id="gSvg"></svg><div id="gDica" hidden></div></div>
       <p class="mut" id="gAviso" style="margin:6px 0 0"></p>
     </div>
+    <button class="sec exp" data-exp="grafG">Exportar</button>
     <p class="mut">Toque no gráfico para ver a data e os valores. Com "Todos", aparece uma linha só com os ativos em aberto (ou com todos, marcando "Incluir realizados"); escolha ativos (até 8) para comparar um com o outro. A % é o lucro acumulado sobre o valor investido, como na aba Diário.</p>
 
-    <h2>Ativos encerrados</h2>
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h13l-2.5 4.5L18 13H5"/></svg><span>Ativos encerrados</span></h2>
     <div class="card">
       <label>Ativos</label>
       <details class="combo"><summary id="eResumo">Todos</summary><div id="eAtivos" class="lista"></div></details>
@@ -718,12 +752,31 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <div id="eArea"><svg id="eSvg"></svg><div id="eDica" hidden></div></div>
       <p class="mut" id="eAviso" style="margin:6px 0 0"></p>
     </div>
+    <button class="sec exp" data-exp="grafE">Exportar</button>
     <p class="mut">Só os ativos já vendidos por completo, no período em que estiveram na carteira, até a venda. Com "Todos", aparece uma linha somando os encerrados; escolha ativos (até 8) para comparar. O detalhe de cada venda está na aba Resultados.</p>
+
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg><span>Preço dos ativos (R$)</span></h2>
+    <div class="card">
+      <label>Ativos</label>
+      <details class="combo"><summary id="vResumo">Escolha os ativos</summary><div id="vAtivos" class="lista"></div></details>
+      <div class="two">
+        <div><label for="vIni">Mês inicial</label><select id="vIni"></select></div>
+        <div><label for="vFim">Mês final</label><select id="vFim"></select></div>
+      </div>
+    </div>
+    <div class="card viz">
+      <b id="vTitulo">Preço unitário de cada ativo (R$)</b>
+      <div class="marcasV"><span><i style="background:#15803d"></i>Maior preço</span><span><i style="background:#b42318"></i>Menor preço</span><span><i style="background:#eab308"></i>Venda</span><span><i style="background:#1d4ed8"></i>Compra</span></div>
+      <div id="vLegenda"></div>
+      <div id="vArea"><svg id="vSvg"></svg><div id="vDica" hidden></div></div>
+      <p class="mut" id="vAviso" style="margin:6px 0 0"></p>
+    </div>
+    <button class="sec exp" data-exp="grafV">Exportar</button>
+    <p class="mut">Preço de uma ação (BDR) no fim de cada dia, em reais: uma linha por ativo, sem somar. Ao abrir o app o filtro vem sem nenhum ativo: marque "Todos" ou os ativos que quiser. Toque no gráfico para ver o preço de cada um no dia. Ativo vendido sai a partir do dia seguinte à venda (no dia da venda, o preço da venda). Bolinha <b class="up">verde</b>: o maior preço do ativo em todo o histórico; <b class="dn">vermelha</b>: o menor; <b style="color:#eab308">amarela</b>: o preço de cada venda; <b style="color:#1d4ed8">azul</b>: o preço de cada compra dos ativos que você tem hoje (desde a compra que abriu a posição atual). Cada bolinha fica no dia em que aconteceu e só aparece se esse dia estiver no período escolhido. A partir do 9º ativo, as cores se repetem com a linha tracejada. Fundos ficam de fora.</p>
   </section>
 
   <section id="tab-iacv" hidden>
-    <div class="row" style="align-items:center; justify-content:flex-start; gap:6px; margin-top:4px"><h2 style="margin:0">IA Compra/Venda</h2>
-      <button type="button" class="info" aria-expanded="false" aria-controls="iaInfo" aria-label="Como funciona a IA C/V">i</button></div>
+    <h2 class="tit" style="margin-top:4px"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg><span>IA Compra/Venda</span> <button type="button" class="info" aria-expanded="false" aria-controls="iaInfo" aria-label="Como funciona a IA C/V">i</button></h2>
     <div id="iaInfo" class="ajuda" hidden>
       <b>O que é</b>
       <ul>
@@ -751,15 +804,15 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       </ul>
     </div>
     <div class="row" style="align-items:center; gap:8px"><button type="button" id="iaConsultar" style="flex:none" class="ic ic-atualizar">Consultar IA</button><span class="mut" id="iaQuando"></span><span class="msg dn" id="iaErro" style="flex-basis:100%"></span></div>
-    <div class="card"><b>Minhas BDRs</b> <span class="mut" style="font-size:12px">mais perto do alvo primeiro (venda)</span>
+    <div class="card"><h2 class="tit tit-card"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v13M6 11l6 6 6-6"/><path d="M4 20h16"/></svg><span>Minhas BDRs</span></h2><span class="mut" style="font-size:12px">mais perto do alvo primeiro (venda)</span>
       <div class="rolagem" style="margin-top:6px"><table class="compacto" id="tIaC"></table></div></div>
-    <div class="card"><b>Outras BDRs do Dash.</b> <span class="mut" style="font-size:12px">mais longe do alvo primeiro (compra)</span>
+    <div class="card"><h2 class="tit tit-card"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V7M6 13l6-6 6 6"/><path d="M4 4h16"/></svg><span>Outras BDRs do Dash.</span></h2><span class="mut" style="font-size:12px">mais longe do alvo primeiro (compra)</span>
       <div class="rolagem" style="margin-top:6px"><table class="compacto" id="tIaO"></table></div></div>
     <p class="mut">Preço-alvo = média dos analistas para a ação nos EUA, convertida para a BDR. Não é recomendação de investimento.</p>
   </section>
 
   <section id="tab-compar" hidden>
-    <h2 style="margin-top:4px">Comparar encerrados</h2>
+    <h2 class="tit" style="margin-top:4px"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14M15 3l4 4-4 4M20 17H6M9 13l-4 4 4 4"/></svg><span>Comparar encerrados</span></h2>
     <div class="row" style="align-items:center; gap:8px"><button type="button" id="kAtualizar" style="flex:none" class="ic ic-atualizar">Atualizar cotações</button><span class="mut" id="kQuando"></span><span class="msg dn" id="kErro" style="flex-basis:100%"></span></div>
     <div class="card">
       <div class="row" style="align-items:center; justify-content:flex-start; gap:6px"><label>Ativos</label>
@@ -795,7 +848,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       </div>
     </div>
     <div class="card rolagem"><table id="tCompar" class="compacto"></table></div>
-    <button class="sec exp icl ic-exportar" data-exp="compar">Exportar para Excel</button>
+    <button class="sec exp" data-exp="compar">Exportar para Excel</button>
   </section>
 
   <section id="tab-result" hidden>
@@ -820,9 +873,9 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <div id="rResInfo" class="ajuda" hidden>Marcado, os cartões viram uma <b>lista com uma linha por ativo</b>: ativo, data da compra, data da venda, total da venda, lucro R$ e %, IR a pagar e lucro líquido, com a linha <b>Total</b> no fim. A lista rola para o lado e a coluna Ativo fica fixa. O "Exportar para Excel" segue as mesmas colunas.</div>
     </div>
     <div id="rLista"></div>
-    <button class="sec exp icl ic-exportar" data-exp="resultados">Exportar para Excel</button>
+    <button class="sec exp" data-exp="resultados">Exportar para Excel</button>
     <p class="mut">Só ativos encerrados (vendidos por completo). O filtro de meses usa a data da venda final. IR: 15% sobre o lucro de BDR/ação (BDR não tem a isenção de R$ 20 mil); prejuízo não paga; fundos já têm o IR retido na fonte. Não compensa prejuízos de outros meses. Confirme com seu contador.</p>
-    <h2>Lucro por ativo</h2>
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Lucro por ativo</span></h2>
     <div class="card">
       <label>Ativos</label>
       <details class="combo"><summary id="bResumo">Todos</summary><div id="bAtivos" class="lista"></div></details>
@@ -836,12 +889,12 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <b id="bTitulo">Lucro por ativo encerrado (R$)</b>
       <div id="bGrafico"></div>
     </div>
+    <button class="sec exp" data-exp="lucroAtivo">Exportar</button>
     <p class="mut">Soma o lucro de todas as posições encerradas de cada ativo com venda final nos meses escolhidos, antes do IR, do maior para o menor. Quando os ativos não cabem na tela, use a barra abaixo do gráfico ou arraste o gráfico para o lado.</p>
   </section>
 
   <section id="tab-dash" hidden>
-    <div class="row" style="align-items:center; justify-content:flex-start; gap:6px"><h2 style="margin:4px 0 8px">Dashboard de Ativos</h2>
-      <button type="button" class="info" aria-expanded="false" aria-controls="wInfo" aria-label="Como funciona o Dashboard de Ativos">i</button></div>
+    <h2 class="tit" style="margin:4px 0 8px"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard de Ativos</span> <button type="button" class="info" aria-expanded="false" aria-controls="wInfo" aria-label="Como funciona o Dashboard de Ativos">i</button></h2>
     <div id="wInfo" class="ajuda" hidden>
         <b>Limite de 50 ativos</b>
         <ul>
@@ -921,7 +974,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <button type="button" class="ajItem" data-aj="notas"><span class="ajNomeI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Anotações</span><span aria-hidden="true">›</span></button>
     </div>
     <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.36.0 · 02/12/2026</p>
+    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.38.0 · 13/12/2026</p>
     </div>
     <div class="ajTela" id="aj-alerta" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerta Volatilidade Cabeçalho</span></b></div>
@@ -1277,6 +1330,16 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
   </form>
 </div>
 
+<dialog id="dPdf">
+  <h3 style="margin:0 0 6px">PDF pronto</h3>
+  <p class="mut" id="pdfNome" style="font-size:13px; margin:0 0 12px"></p>
+  <div class="botoesPdf"><button type="button" id="pdfAbrir">Abrir</button><button type="button" class="sec" id="pdfSalvar">Salvar no aparelho</button><button type="button" class="sec" id="pdfCompartilhar">Compartilhar</button><button type="button" class="sec" id="pdfFechar">Fechar</button></div>
+</dialog>
+<dialog id="dPdfVer">
+  <div class="pdfVerTopo"><small class="mut" id="pdfVerNome"></small>
+    <div class="pdfVerBotoes"><button type="button" id="pdfVerSalvar">Salvar</button><button type="button" class="sec" id="pdfVerCompartilhar">Compartilhar</button><button type="button" class="sec" id="pdfVerFechar">Fechar</button></div></div>
+  <div id="pdfPaginas"></div>
+</dialog>
 <nav>
   <button data-tab="resumo" class="on"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Resumo</button>
   <button data-tab="carteira"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>Carteira</button>
@@ -1293,7 +1356,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
 </nav>
 
 <!-- ?v= igual à versão do app: o celular busca o calc.js novo junto com a tela nova (sem misturar com o do cache) -->
-<script src="calc.js?v=1.35.2"></script>
+<script src="calc.js?v=1.38.0"></script>
 <script>
 const KEY = 'carteira-bdr';
 const vazio = { ops: [], historico: [], precos: {}, variacao: {}, nomes: {}, indices: {}, token: '', atualizado: null,
@@ -1373,6 +1436,11 @@ const opcao = (v, txt, sel) => `<option value="${esc(v)}"${sel ? ' selected' : '
 // Exportar para Excel (CSV): cada aba guarda aqui as linhas que está mostrando (com os filtros).
 // Números no padrão brasileiro, sem separador de milhar, para o Excel reconhecer como número.
 const tabelas = {};
+// Exportar → PDF dos gráficos: o que cada gráfico desenhou (séries, rótulos, escala), para refazer o desenho na folha A4
+const graficosPdf = {};
+const COR_COMPRA = '#1d4ed8', COR_VENDA = '#eab308'; // Preço dos ativos: bolinha azul = compra, amarela = venda
+const MARCAS_PRECO = [['#15803d', 'Maior preço'], ['#b42318', 'Menor preço'], [COR_VENDA, 'Venda'], [COR_COMPRA, 'Compra']];
+const hexDe = c => { const m = /--s(\d)/.exec(c); return m ? PALETA_PDF[m[1] - 1] : '#647a8f'; }; // cor do app (var(--sN)) → cor do PDF
 const xN = (v, p) => v == null || isNaN(v) ? '' :
   (p ? v * 100 : v).toLocaleString('pt-BR', { useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (p ? '%' : '');
 const xR = v => xN(v), xP = v => xN(v, true);
@@ -1512,6 +1580,10 @@ function render() {
       <span class="vals"><b>${ocN(p.valor)}</b><br><small>${pct(p.valor / somaAloc)}</small></span></div>`).join('');
   if (barras) graficoBarras($('alocGraf'), fatias.map(p => { const v = p.valor / somaAloc;
     return { ticker: p.ticker, v: v * 100, rotulo: pct(v), titulo: pct(v), cor: p.cor }; }), v => Math.round(v) + '%');
+  tabelas.alocacao = !fatias.length ? null : [['Ativo', 'Valor R$', '% do portfólio'], ...fatias.map(x => [x.ticker, xR(x.valor), xP(x.valor / somaAloc)]), ['Total', xR(somaAloc), xP(1)]];
+  graficosPdf.alocacao = { titulo: 'Alocação da carteira (% do portfólio)', tipo: 'barra', rotulos: fatias.map(x => x.ticker === 'Patrimônio não aplicado' ? 'Não aplicado' : x.ticker),
+    series: [{ vals: fatias.map(x => x.valor / somaAloc * 100), cores: fatias.map(x => hexDe(x.cor)) }],
+    fmtY: v => Math.round(v) + '%', fmtRotulo: v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' };
   tabelas.patrimonio = [['Item', 'Tipo', 'Valor R$'], ['Patrimônio não aplicado', '', xR(naoAloc)],
     ...comDia.map(p => [p.ticker, NOME_CLASSE[p.classe], xR(p.valor)]), ['Patrimônio total', '', xR(patri)]];
   $('tPatrimonio').innerHTML = '<tr><th>Item</th><th>Valor R$</th></tr>' +
@@ -1679,6 +1751,9 @@ function renderBarras() {
   $('bFim').innerHTML = opcao('', 'Todos os meses', !fim) + meses.map(m => opcao(m, nomeMes(m), m === fim)).join('');
   const dados = lucroPorAtivo(enc.filter(p => cols.includes(p.ticker)), ini, fim);
   $('bTitulo').textContent = 'Lucro por ativo encerrado (R$)' + ($('bAcoes').checked ? ' – só ações' : '');
+  tabelas.lucroAtivo = !dados.length ? null : [['Ativo', 'Lucro R$'], ...dados.map(d => [d.ticker, xR(d.lucro)]), ['Total', xR(dados.reduce((x, d) => x + d.lucro, 0))]];
+  graficosPdf.lucroAtivo = { titulo: $('bTitulo').textContent, tipo: 'barra', rotulos: dados.map(d => d.ticker), series: [{ vals: dados.map(d => d.lucro) }],
+    fmtY: v => Math.round(v).toLocaleString('pt-BR') };
   if (!dados.length) { $('bGrafico').innerHTML = `<p class="mut">${db.ops.length && meses.length ? 'Nenhum ativo encerrado com esses filtros.' : 'Nenhum ativo encerrado ainda.'}</p>`; return; }
   const inteiro = v => Math.round(v).toLocaleString('pt-BR');
   graficoBarras($('bGrafico'), dados.map(d => ({ ticker: d.ticker, v: d.lucro, rotulo: inteiro(d.lucro), titulo: brl(d.lucro) })), inteiro);
@@ -1766,21 +1841,25 @@ function renderResultados() {
 // Aba Gráficos: rentabilidade acumulada (%) por dia. "Todos" = uma linha da carteira; ativos escolhidos = uma linha cada (até 8).
 // Aba Gráficos: dois gráficos com o mesmo desenho e os mesmos filtros. 'g' = carteira (todos os ativos);
 // 'e' = só ativos encerrados (vendidos por completo), no período em que estiveram na carteira.
-function renderGraficos() { grafico('g', false); grafico('e', true); }
+function renderGraficos() { grafico('g', false); grafico('e', true); grafico('v', false); }
+// p: 'g' = rentabilidade da carteira, 'e' = rentabilidade dos encerrados, 'v' = valor em R$ de cada posição (por dia)
 function grafico(p, encerrados) {
+  const valor = p === 'v';
   const h = [...db.historico].sort((a, b) => a.data.localeCompare(b.data));
   // encerrados: data da venda final de cada um; os registros depois dela (que repetem o resultado até o fim do mês) ficam de fora
   const fimDe = Object.fromEntries(posicoes(db.ops, {}).filter(x => x.encerrado).map(x => [x.ticker, x.fim]));
-  const tem = (s, t) => !!s.v[t] && (!encerrados || s.data <= fimDe[t]);
+  // valor: o ativo conta no dia se ainda tinha quantidade, ou se foi vendido nele (o registro guarda o valor da venda), como no Diário
+  const vivoV = (s, t) => qtdEm(db.ops, t, s.data) > 0 || db.ops.some(o => o.ticker === t && o.data === s.data);
+  const tem = (s, t) => !!s.v[t] && (valor ? vivoV(s, t) : !encerrados || s.data <= fimDe[t]);
   // "Somente Ações" (só no gráfico da carteira): fundos ficam fora da caixa de ativos, da linha da carteira e dos realizados
-  const soAcoes = !encerrados && $('gAcoes').checked;
+  const soAcoes = p === 'g' && $('gAcoes').checked;
   const classe = Object.fromEntries(posicoesComClasse().map(x => [x.ticker, x.classe])), acao = t => !soAcoes || classe[t] === 'A';
   // "Ativos Abertos" (só no gráfico da carteira): só quem está em aberto hoje, desde a compra que abriu a posição atual
-  const soAbertos = !encerrados && $('gAbertos').checked, ciclo = inicioCiclo(db.ops);
-  const tks = [...new Set(h.flatMap(s => Object.keys(s.v)))].filter(t => (!encerrados || fimDe[t]) && acao(t) && (!soAbertos || ciclo[t])).sort();
+  const soAbertos = p === 'g' && $('gAbertos').checked, ciclo = inicioCiclo(db.ops);
+  const tks = [...new Set(h.flatMap(s => Object.keys(s.v)))].filter(t => (!encerrados || fimDe[t]) && acao(t) && (!soAbertos || ciclo[t]) && (!valor || classe[t] === 'A')).sort();
   const cols = comboAtivos(p, tks), todos = cols === tks || cols.length === tks.length;
   // encerrados: só os dias em que algum dos ativos escolhidos ainda estava na carteira
-  const base = encerrados ? h.filter(s => cols.some(t => tem(s, t))) : soAbertos ? h.filter(s => cols.some(t => s.data >= ciclo[t])) : h; // Ativos Abertos: começa na compra mais antiga das posições abertas
+  const base = encerrados || valor ? h.filter(s => cols.some(t => tem(s, t))) : soAbertos ? h.filter(s => cols.some(t => s.data >= ciclo[t])) : h; // Ativos Abertos: começa na compra mais antiga das posições abertas
   const meses = [...new Set(base.map(s => s.data.slice(0, 7)))];
   const ini = $(p + 'Ini').value, fim = $(p + 'Fim').value;
   $(p + 'Ini').innerHTML = opcao('', 'Todos os meses', !ini) + meses.map(m => opcao(m, nomeMes(m), m === ini)).join('');
@@ -1795,33 +1874,63 @@ function grafico(p, encerrados) {
   // shortcut: a cor segue a posição entre os escolhidos (não o ativo); com até 8 escolhidos não repete cor
   // "Incluir realizados": soma ao dia o lucro das vendas já feitas (e o custo delas na base); tira do dia o registro
   // de ativos já zerados naquela data, que guardava o resultado da venda (senão contaria duas vezes)
-  const comReal = !encerrados && $('gRealizados').checked, vendas = realizados(db.ops);
+  const comReal = p === 'g' && $('gRealizados').checked, vendas = realizados(db.ops);
   const totalReal = s => {
     let luc = 0, base = 0;
     for (const [t, [v, i]] of Object.entries(s.v)) if (acao(t) && qtdEm(db.ops, t, s.data) > 0) { luc += v - i; base += i; }
     for (const e of vendas) if (e.data <= s.data && acao(e.ticker)) { luc += e.realizado; base += e.custo; }
     return base ? luc / base : null;
   };
-  const series = todos ? [{ nome: encerrados ? 'Encerrados' : comReal ? 'Carteira com realizados' : 'Ativos em aberto', cor: 'var(--s1)', vals: dias.map(comReal ? totalReal : total) }]
+  // valor: preço unitário do dia = valor da posição ÷ quantidade (no dia da venda final, ÷ quantidade vendida nesse dia);
+  // sempre uma linha por ativo, nunca somadas; a partir do 9º, as cores repetem com a linha tracejada
+  const qtdDia = (t, d) => qtdEm(db.ops, t, d) || db.ops.filter(o => o.ticker === t && o.data === d && o.tipo === 'V').reduce((a, o) => a + o.qtd, 0);
+  const precoDia = (s, t) => { const q = tem(s, t) && qtdDia(t, s.data); return q ? s.v[t][0] / q : null; };
+  // maior e menor preço de cada ativo em todo o histórico (a última vez, se repetir): ponto verde e vermelho sobre a linha
+  const recorde = t => { let alto = null, baixo = null;
+    for (const s of h) { const v = precoDia(s, t); if (v == null) continue;
+      if (!alto || v >= alto.v) alto = { v, data: s.data }; if (!baixo || v <= baixo.v) baixo = { v, data: s.data }; }
+    return { alto, baixo }; };
+  const aberto = new Set(posicoes(db.ops, {}).filter(x => !x.encerrado).map(x => x.ticker));
+  const opsDo = t => { const m = new Map();
+    for (const o of db.ops) if (o.ticker === t && (o.tipo === 'V' || (aberto.has(t) && o.data >= ciclo[t]))) {
+      const k = o.data + o.tipo, a = m.get(k) || { data: o.data, tipo: o.tipo, q: 0, v: 0 }; a.q += o.qtd; a.v += o.qtd * o.preco; m.set(k, a); }
+    return [...m.values()].map(a => ({ data: a.data, tipo: a.tipo, preco: a.v / a.q })); };
+  const series = valor ? cols.map((t, i) => ({ nome: t, cor: `var(--s${i % 8 + 1})`, traco: i >= 8, ...recorde(t), ops: opsDo(t),
+      vals: dias.map(s => precoDia(s, t)) }))
+    : todos ? [{ nome: encerrados ? 'Encerrados' : comReal ? 'Carteira com realizados' : 'Ativos em aberto', cor: 'var(--s1)', vals: dias.map(comReal ? totalReal : total) }]
     : cols.slice(0, 8).map((t, i) => ({ nome: t, cor: `var(--s${i + 1})`, vals: dias.map(s => tem(s, t) && (!soAbertos || s.data >= ciclo[t]) ? pctDe(s.v[t]) : null) }));
-  $(p + 'Aviso').textContent = !todos && cols.length > 8 ? `Mostrando os 8 primeiros de ${cols.length} ativos escolhidos.` : '';
-  $(p + 'Legenda').innerHTML = series.length < 2 ? '' :
-    series.map(s => `<span><i class="marca" style="background:${s.cor}"></i>${esc(s.nome)}</span>`).join('');
-  $(p + 'Titulo').textContent = encerrados ? (todos ? 'Rentabilidade dos ativos encerrados, juntos (%)' : 'Rentabilidade dos ativos encerrados (%)')
+  $(p + 'Aviso').textContent = !valor && !todos && cols.length > 8 ? `Mostrando os 8 primeiros de ${cols.length} ativos escolhidos.` : '';
+  $(p + 'Legenda').innerHTML = series.length < 2 && !valor ? '' :
+    series.map(s => `<span><i class="marca${s.traco ? ' tracejada' : ''}" style="background:${s.cor}"></i>${esc(s.nome)}</span>`).join('');
+  $(p + 'Titulo').textContent = valor ? 'Preço unitário de cada ativo (R$)' : encerrados ? (todos ? 'Rentabilidade dos ativos encerrados, juntos (%)' : 'Rentabilidade dos ativos encerrados (%)')
     : (todos ? (comReal ? 'Rentabilidade acumulada – todos os ativos: em aberto e realizados' : 'Rentabilidade acumulada – só ativos em aberto')
       : soAbertos ? 'Rentabilidade acumulada – só ativos em aberto' : 'Rentabilidade acumulada') + (soAcoes ? ' – só ações' : '') + ' (%)';
 
-  const svg = $(p + 'Svg'), W = svg.clientWidth, H = 240, L = 44, R = 10, T = 10, B = 24;
+  // Excel e PDF deste gráfico: uma coluna por linha do gráfico, um dia por linha da tabela; valores reais (sem o olhinho)
+  const chave = 'graf' + p.toUpperCase();
+  tabelas[chave] = !dias.length || !series.length ? null : [['Data', ...series.map(x => x.nome)],
+    ...dias.map((d, i) => [d.data.split('-').reverse().join('/'), ...series.map(x => x.vals[i] == null ? '' : valor ? xR(x.vals[i]) : xP(x.vals[i]))])];
+  graficosPdf[chave] = { titulo: $(p + 'Titulo').textContent, tipo: 'linha', zero: !valor, rotulos: dias.map(d => d.data.slice(8) + '/' + d.data.slice(5, 7)),
+    fmtY: valor ? v => 'R$ ' + v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%',
+    series: series.map(x => ({ nome: x.nome, cor: hexDe(x.cor), vals: x.vals, traco: x.traco })),
+    pontos: !valor ? [] : series.flatMap(x => [[x.alto, '#15803d'], [x.baixo, '#b42318'], ...x.ops.map(o => [{ data: o.data, v: o.preco }, o.tipo === 'V' ? COR_VENDA : COR_COMPRA])]
+      .map(([r, c]) => r && { i: dias.findIndex(d => d.data === r.data), v: r.v, cor: c })).filter(o => o && o.i >= 0),
+    marcas: valor ? MARCAS_PRECO : null };
+  const svg = $(p + 'Svg'), W = svg.clientWidth, H = 240, L = valor ? 56 : 44, R = 10, T = 10, B = 24; // R$: rótulos mais largos ("120,5 mil")
   $(p + 'Dica').hidden = true;
   if (!W) return; // aba escondida: desenha quando abrir
-  const todosVals = series.flatMap(s => s.vals).filter(v => v != null);
-  if (!dias.length || !todosVals.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${encerrados && !tks.length ? 'Nenhum ativo encerrado ainda.' : 'Sem dados nesse período.'}</text>`; return; }
-  let min = Math.min(0, ...todosVals), max = Math.max(0, ...todosVals);
-  const passo = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1].find(p => (max - min) / p <= 5) || 1; // linhas de grade "redondas"
-  min = Math.floor(min / passo) * passo; max = Math.ceil(max / passo) * passo || passo;
+  const noPeriodo = new Set(dias.map(d => d.data));
+  const todosVals = series.flatMap(s => [...s.vals, ...(s.ops || []).filter(o => noPeriodo.has(o.data)).map(o => o.preco)]).filter(v => v != null);
+  if (!dias.length || !todosVals.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">${valor && !cols.length ? 'Escolha um ou mais ativos (ou Todos) no filtro.' : encerrados && !tks.length ? 'Nenhum ativo encerrado ainda.' : 'Sem dados nesse período.'}</text>`; return; }
+  // %: a escala sempre mostra o 0%; R$: só a faixa dos valores, com passos redondos (1, 2 ou 5 × 10ⁿ)
+  let min = valor ? Math.min(...todosVals) : Math.min(0, ...todosVals), max = valor ? Math.max(...todosVals) : Math.max(0, ...todosVals);
+  const redondos = valor ? [1, 2, 5].flatMap(a => [1, 10, 100, 1e3, 1e4, 1e5, 1e6].map(b => a * b)).sort((a, b) => a - b) : [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1];
+  const passo = redondos.find(p => (max - min) / p <= 5) || redondos.at(-1); // linhas de grade "redondas"
+  min = Math.floor(min / passo) * passo; max = Math.ceil(max / passo) * passo; if (max <= min) max = min + passo;
   const n = dias.length, x = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1);
   const y = v => T + (max - v) / (max - min) * (H - T - B);
-  const fmtP = v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: passo < 0.01 ? 1 : 0 }) + '%';
+  const fmtP = valor ? v => v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: passo < 1000 ? 1 : 0 }) + ' mil' : v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+    : v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: passo < 0.01 ? 1 : 0 }) + '%';
   let g = '';
   for (let v = min; v <= max + 1e-9; v += passo)
     g += `<line class="${Math.abs(v) < 1e-9 ? 'zero' : 'grade'}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>` +
@@ -1833,14 +1942,20 @@ function grafico(p, encerrados) {
   }
   // linha interrompida nos dias sem posição
   const caminho = s => s.vals.map((v, i) => v == null ? '' : `${i && s.vals[i - 1] != null ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
-  if (series.length === 1) {
+  if (series.length === 1 && !valor) {
     // uma linha só: azul acima de 0% e vermelha abaixo; o corte no 0% troca a cor exatamente onde a linha cruza
     const z = y(0), d = caminho(series[0]);
     g += `<clipPath id="${p}Acima"><rect x="0" y="0" width="${W}" height="${z}"/></clipPath>` +
       `<clipPath id="${p}Abaixo"><rect x="0" y="${z}" width="${W}" height="${H - z}"/></clipPath>` +
       `<path class="linha" stroke="var(--s1)" clip-path="url(#${p}Acima)" d="${d}"/>` +
       `<path class="linha" stroke="var(--s8)" clip-path="url(#${p}Abaixo)" d="${d}"/>`;
-  } else g += series.map(s => `<path class="linha" stroke="${s.cor}" d="${caminho(s)}"/>`).join('');
+  } else g += series.map(s => `<path class="linha" stroke="${s.cor}"${s.traco ? ' stroke-dasharray="5 4"' : ''} d="${caminho(s)}"/>`).join('');
+  if (valor) g += series.flatMap(s => [[s.alto, 'var(--up)', 'Maior preço'], [s.baixo, 'var(--dn)', 'Menor preço']].map(([r, c, txt]) => {
+    const i = r ? dias.findIndex(d => d.data === r.data) : -1; // fora do período filtrado: não aparece
+    return i < 0 ? '' : `<circle class="recorde" r="4.5" cx="${x(i)}" cy="${y(r.v)}" fill="${c}"><title>${esc(s.nome)} – ${txt} do histórico: ${brl(r.v)} em ${r.data.split('-').reverse().join('/')}</title></circle>`;
+  })).join('');
+  if (valor) g += series.flatMap(s => s.ops.map(o => { const i = dias.findIndex(d => d.data === o.data);
+    return i < 0 ? '' : `<circle class="recorde" r="4.5" cx="${x(i)}" cy="${y(o.preco)}" fill="${o.tipo === 'V' ? COR_VENDA : COR_COMPRA}"><title>${esc(s.nome)} – ${o.tipo === 'V' ? 'Venda' : 'Compra'}: ${brl(o.preco)} em ${o.data.split('-').reverse().join('/')}</title></circle>`; })).join('');
   svg.innerHTML = g + `<line class="mira" id="${p}Mira" y1="${T}" y2="${H - B}" visibility="hidden"/><g id="${p}Pontos"></g>`;
 
   // toque/mouse: linha vertical no dia mais próximo + caixa com a data e os valores
@@ -1848,11 +1963,11 @@ function grafico(p, encerrados) {
     const r = svg.getBoundingClientRect(), px = e.clientX - r.left;
     const i = Math.max(0, Math.min(n - 1, Math.round(n === 1 ? 0 : (px - L) / ((W - L - R) / (n - 1)))));
     $(p + 'Mira').setAttribute('x1', x(i)); $(p + 'Mira').setAttribute('x2', x(i)); $(p + 'Mira').setAttribute('visibility', 'visible');
-    const corPonto = (s, v) => series.length === 1 ? (v < 0 ? 'var(--s8)' : 'var(--s1)') : s.cor;
+    const corPonto = (s, v) => series.length === 1 && !valor ? (v < 0 ? 'var(--s8)' : 'var(--s1)') : s.cor;
     $(p + 'Pontos').innerHTML = series.map(s => s.vals[i] == null ? '' : `<circle class="ponto" r="4" cx="${x(i)}" cy="${y(s.vals[i])}" fill="${corPonto(s, s.vals[i])}"/>`).join('');
     const d = $(p + 'Dica'); d.hidden = false;
-    d.innerHTML = `<b>${dias[i].data.split('-').reverse().join('/')}</b><br>` + series.map(s =>
-      `<i class="marca" style="background:${corPonto(s, s.vals[i])}"></i>${esc(s.nome)}: <b class="${cor(s.vals[i])}">${pct(s.vals[i])}</b>`).join('<br>');
+    d.innerHTML = `<b>${dias[i].data.split('-').reverse().join('/')}</b><br>` + series.filter(s => !valor || s.vals[i] != null).map(s =>
+      `<i class="marca" style="background:${corPonto(s, s.vals[i])}"></i>${esc(s.nome)}: ` + (valor ? `<b>${s.vals[i] == null ? '—' : brl(s.vals[i])}</b>${s.alto?.data === dias[i].data ? ' <b class="up">▲ maior</b>' : ''}${s.baixo?.data === dias[i].data ? ' <b class="dn">▼ menor</b>' : ''}${s.ops.filter(o => o.data === dias[i].data).map(o => ` · <b style="color:${o.tipo === 'V' ? COR_VENDA : COR_COMPRA}">${o.tipo === 'V' ? 'venda' : 'compra'} ${brl(o.preco)}</b>`).join('')}` : `<b class="${cor(s.vals[i])}">${pct(s.vals[i])}</b>`)).join('<br>');
     d.style.left = Math.max(0, Math.min(W - d.offsetWidth, x(i) + (x(i) > W / 2 ? -d.offsetWidth - 10 : 10))) + 'px';
   };
   svg.onpointerdown = svg.onpointermove = mostrar;
@@ -1864,11 +1979,12 @@ addEventListener('resize', () => { if (!$('tab-graf').hidden) renderGraficos(); 
 // Caixa de ativos (prefixo 'm' = Mensal, 'd' = Diário, 'r' = Resultados, 'g' = Gráficos, 'e' = Gráficos dos encerrados): remonta a lista mantendo o que estava marcado e devolve os ativos escolhidos
 function comboAtivos(p, tks) {
   const escolhidos = [...$(p + 'Ativos').querySelectorAll('input:checked')].map(o => o.value);
-  const todos = !escolhidos.length || escolhidos.includes('*');
+  // 'v' (Preço dos ativos): nada marcado = nenhum ativo (começa assim a cada abertura do app); nos outros, nada marcado = Todos
+  const nenhum = p === 'v' && !escolhidos.length, todos = !nenhum && (!escolhidos.length || escolhidos.includes('*'));
   const marca = (v, sel) => `<label><input type="checkbox" value="${esc(v)}"${sel ? ' checked' : ''}>${esc(v === '*' ? 'Todos' : v)}</label>`;
   $(p + 'Ativos').innerHTML = marca('*', todos) + tks.map(t => marca(t, !todos && escolhidos.includes(t))).join('');
-  $(p + 'Resumo').textContent = todos ? 'Todos' : escolhidos.join(', ');
-  return todos ? tks : tks.filter(t => escolhidos.includes(t));
+  $(p + 'Resumo').textContent = nenhum ? 'Escolha os ativos' : todos ? 'Todos' : escolhidos.join(', ');
+  return nenhum ? [] : todos ? tks : tks.filter(t => escolhidos.includes(t));
 }
 
 // Aba Diário (como a aba "Agora Investimentos" da planilha): por dia, valor da posição e % de lucro de cada ativo
@@ -1925,9 +2041,9 @@ function renderDiario() {
 
 [['mIni', renderMensal], ['mFim', renderMensal], ['mResumido', renderMensal], ['mAbertos', renderMensal], ['dResumido', renderDiario],
  ['rIni', renderResultados], ['rFim', renderResultados], ['rResumido', renderResultados], ['rRank', renderResultados], ['bIni', renderBarras], ['bFim', renderBarras], ['bAcoes', renderBarras], ['gIni', renderGraficos], ['gFim', renderGraficos], ['gRealizados', () => { if ($('gRealizados').checked) $('gAbertos').checked = false; renderGraficos(); }],
- ['gAbertos', () => { if ($('gAbertos').checked) $('gRealizados').checked = false; renderGraficos(); }], ['gAcoes', renderGraficos], ['eIni', renderGraficos], ['eFim', renderGraficos]].forEach(([id, f]) => $(id).onchange = f);
+ ['gAbertos', () => { if ($('gAbertos').checked) $('gRealizados').checked = false; renderGraficos(); }], ['gAcoes', renderGraficos], ['eIni', renderGraficos], ['eFim', renderGraficos], ['vIni', renderGraficos], ['vFim', renderGraficos]].forEach(([id, f]) => $(id).onchange = f);
 // marcar um ativo desmarca "Todos"; marcar "Todos" desmarca os outros
-[['m', renderMensal], ['d', renderDiario], ['r', renderResultados], ['b', renderBarras], ['g', renderGraficos], ['e', renderGraficos], ['k', renderCompar]].forEach(([p, f]) => $(p + 'Ativos').onchange = e => {
+[['m', renderMensal], ['d', renderDiario], ['r', renderResultados], ['b', renderBarras], ['g', renderGraficos], ['e', renderGraficos], ['v', renderGraficos], ['k', renderCompar]].forEach(([p, f]) => $(p + 'Ativos').onchange = e => {
   const tudo = e.target.value === '*';
   $(p + 'Ativos').querySelectorAll('input').forEach(i => { if (e.target.checked && (i.value === '*') !== tudo) i.checked = false; });
   f();
@@ -2912,7 +3028,87 @@ document.querySelector('main').addEventListener('click', e => {
   const csv = s => /[;"\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s;
   // ﻿: avisa o Excel que o arquivo é UTF-8 (acentos); ";" é o separador do Excel em português
   const txt = '﻿' + linhas.map(l => l.map(csv).join(';')).join('\r\n');
-  compartilhar(new File([txt], `carteira-${aba}-${hoje()}.csv`, { type: 'text/csv' }), 'Carteira BDR - ' + aba);
+  compartilhar(new File([txt], `Carteira BDR - ${NOME_EXP[aba] || aba} - ${hoje().split('-').reverse().join('-')}.csv`, { type: 'text/csv' }), 'Carteira BDR - ' + (NOME_EXP[aba] || aba));
+});
+const NOME_EXP = { resumo: 'Resumo', patrimonio: 'Patrimônio total', carteira: 'Carteira - Resumido Ações', lancamentos: 'Lançamentos', diario: 'Diário',
+  mensal: 'Mensal', compar: 'Comparar encerrados', resultados: 'Resultados', grafG: 'Rentabilidade da carteira', grafE: 'Ativos encerrados',
+  grafV: 'Preço dos ativos', alocacao: 'Alocação da carteira', lucroAtivo: 'Lucro por ativo' };
+// Exportar → PDF (como no Controle Diário): folha A4 de verdade, com texto (relatorioTabela / relatorioGrafico e pdfDeDesenho em
+// calc.js), com o que a tela mostra (as mesmas linhas do Excel); valores sempre reais, mesmo com o olhinho fechado.
+// As páginas também viram imagens, só para o visualizador do app. Abre a janela com Abrir, Salvar e Compartilhar.
+const numPdf = x => String(x).replace(/^(-?)(\d+)(,\d+)?(%?)$/, (m, sg, i, d = '', pc) => sg + Number(i).toLocaleString('pt-BR') + d + pc); // 1234,5 → 1.234,5
+let pdfPronto = null;
+function paginaEmImagem(ops) {
+  const [PW, PH] = ops.tam || A4, e = 2, cv = document.createElement('canvas'), Y = y => PH - y;
+  cv.width = Math.round(PW * e); cv.height = Math.round(PH * e);
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.scale(e, e);
+  for (const o of ops) {
+    g.beginPath();
+    if (o.t === 'txt') { g.font = `${o.negrito ? 'bold ' : ''}${o.tam}px Helvetica, Arial, sans-serif`; g.fillStyle = o.cor; g.fillText(o.s, o.x, Y(o.y)); }
+    else if (o.t === 'lin') { g.strokeStyle = o.cor; g.lineWidth = o.esp; g.moveTo(o.x1, Y(o.y1)); g.lineTo(o.x2, Y(o.y2)); g.stroke(); }
+    else if (o.t === 'circ') { g.fillStyle = o.cor; g.arc(o.cx, Y(o.cy), o.r, 0, 2 * Math.PI); g.fill(); }
+    else { g.roundRect(o.x, Y(o.y + o.h), o.w, o.h, Math.min(o.raio, o.h / 2, o.w / 2)); if (o.fundo) { g.fillStyle = o.fundo; g.fill(); } g.strokeStyle = o.cor; g.lineWidth = 0.6; g.stroke(); }
+  }
+  return new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.92));
+}
+async function exportarPdf(botao) {
+  const k = botao.dataset.pdf, t = tabelas[k];
+  if (!t) return alert('Nada para exportar com os filtros atuais.');
+  const titulo = NOME_EXP[k] || k, txt = botao.innerHTML;
+  botao.disabled = true; botao.textContent = 'Gerando...';
+  try {
+    const cab = t[0], linhas = t.slice(1).map(l => l.map(numPdf)), total = /^(Total|Patrimônio total|Soma)/.test(String(t.at(-1)[0]));
+    const sub = 'Gerado em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(', ', ' às ');
+    const g = graficosPdf[k];
+    const paginas = g ? relatorioGrafico({ ...g, titulo: g.titulo || titulo, sub, geradoEm: hoje(), tabela: { cab, linhas, total } })
+      : relatorioTabela({ titulo, sub, cab, linhas, total, geradoEm: hoje() });
+    const nome = `Carteira BDR - ${titulo} - ${hoje().split('-').reverse().join('-')}.pdf`;
+    liberarPdf();
+    const arq = new File([pdfDeDesenho(paginas)], nome, { type: 'application/pdf' });
+    pdfPronto = { arq, url: URL.createObjectURL(arq), pags: await Promise.all(paginas.map(paginaEmImagem)), verUrls: [] };
+    $('pdfNome').textContent = `${nome} · ${paginas.length} ${paginas.length > 1 ? 'páginas' : 'página'} A4`;
+    $('pdfCompartilhar').hidden = !(navigator.canShare && navigator.canShare({ files: [arq] }));
+    $('dPdf').showModal();
+  } catch (err) { alert('Não foi possível gerar o PDF: ' + (err.message || err)); }
+  finally { botao.disabled = false; botao.innerHTML = txt; }
+}
+// O PDF só existe na memória do app: Abrir mostra as páginas aqui mesmo (abrir em outra aba faria o Android baixar o arquivo).
+// Só Salvar ou Compartilhar tiram uma cópia do app. Fechar libera tudo da memória.
+function liberarPdf() {
+  if (!pdfPronto) return;
+  URL.revokeObjectURL(pdfPronto.url); pdfPronto.verUrls.forEach(u => URL.revokeObjectURL(u));
+  $('pdfPaginas').replaceChildren(); pdfPronto = null;
+}
+$('pdfAbrir').onclick = () => {
+  pdfPronto.verUrls.forEach(u => URL.revokeObjectURL(u));
+  pdfPronto.verUrls = pdfPronto.pags.map(b => URL.createObjectURL(b));
+  $('pdfVerNome').textContent = pdfPronto.arq.name;
+  $('pdfPaginas').innerHTML = pdfPronto.verUrls.map((u, i) => `<img src="${u}" alt="Página ${i + 1}">`).join('');
+  $('pdfVerCompartilhar').hidden = $('pdfCompartilhar').hidden;
+  $('dPdfVer').showModal(); $('pdfPaginas').scrollTop = 0;
+};
+$('dPdfVer').addEventListener('close', () => { if (!pdfPronto) return; pdfPronto.verUrls.forEach(u => URL.revokeObjectURL(u)); pdfPronto.verUrls = []; $('pdfPaginas').replaceChildren(); });
+$('pdfVerFechar').onclick = () => $('dPdfVer').close();
+$('pdfVerSalvar').onclick = () => $('pdfSalvar').click();
+$('pdfVerCompartilhar').onclick = () => $('pdfCompartilhar').click();
+$('dPdf').addEventListener('close', () => { if (!$('dPdfVer').open) liberarPdf(); });
+$('pdfSalvar').onclick = () => { const a = document.createElement('a'); a.href = pdfPronto.url; a.download = pdfPronto.arq.name; document.body.appendChild(a); a.click(); a.remove(); };
+$('pdfCompartilhar').onclick = () => navigator.share({ files: [pdfPronto.arq], title: pdfPronto.arq.name }).catch(() => {});
+$('pdfFechar').onclick = () => { $('dPdfVer').close(); $('dPdf').close(); liberarPdf(); };
+document.querySelector('main').addEventListener('click', e => { const b = e.target.closest('[data-pdf]'); if (b) exportarPdf(b); });
+// Excel e PDF lado a lado em todo "Exportar", cada um com o seu ícone (desenhados aqui, nas cores de cada tipo de arquivo)
+const ICO_EXCEL = '<svg class="icoArq" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="#1d6f42"/><path d="M8 7l8 10M16 7l-8 10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+const ICO_PDF = '<svg class="icoArq" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h10l5 5v15H5z" fill="#d93025"/><path d="M15 2v5h5z" fill="#f6aea9"/><text x="12.5" y="17.5" font-size="6.6" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif">PDF</text></svg>';
+document.querySelectorAll('[data-exp]').forEach(b => {
+  const linha = document.createElement('div'), pdf = document.createElement('button');
+  linha.className = 'expLinha'; b.before(linha);
+  if (b.id) { linha.id = b.id; b.removeAttribute('id'); } // quem escondia o botão (ex.: cResExp) passa a esconder a dupla
+  linha.hidden = b.hidden; b.hidden = false;
+  b.innerHTML = ICO_EXCEL + 'Excel'; b.setAttribute('aria-label', 'Exportar para Excel');
+  pdf.type = 'button'; pdf.className = b.className; pdf.dataset.pdf = b.dataset.exp;
+  pdf.innerHTML = ICO_PDF + 'PDF'; pdf.setAttribute('aria-label', 'Exportar para PDF');
+  linha.append(b, pdf);
 });
 $('btnImp').onclick = () => $('fileImp').click();
 // o que há num backup, uma linha por tipo de dado (janelas de confirmação e de sucesso da restauração)
