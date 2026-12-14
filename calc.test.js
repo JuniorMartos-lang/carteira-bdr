@@ -265,5 +265,16 @@ assert.strictEqual(posicoes(opsCiclo, {}).find(p => p.ticker === 'SPCX34').qtd, 
     f = k.juntaFechamentos(f, [{ date: d(4), close: 12 }, { date: d(6), close: 13 }], 2);
     assert.deepStrictEqual(f, { '2026-11-04': 12, '2026-11-06': 13 });
   }
+  // Resultados → tabela de lucro: abertos primeiro, encerrados somados por ativo, cada grupo do maior lucro R$
+  {
+    const ciclos = [{ ticker: 'A', lucro: 100, custoVendido: 1000 }, { ticker: 'B', lucro: -50, custoVendido: 500 }, { ticker: 'A', lucro: 20, custoVendido: 200 }];
+    const abertas = [{ ticker: 'X', lucro: 10, investido: 100 }, { ticker: 'Y', lucro: 30, investido: 300 }, { ticker: 'F', lucro: null, investido: 50 }];
+    const t1 = k.tabelaLucro(ciclos, abertas, false);
+    assert.deepStrictEqual(t1.linhas.map(l => [l.ticker, l.aberto, l.lucro]), [['Y', true, 30], ['X', true, 10], ['A', false, 120], ['B', false, -50]]);
+    assert.ok(Math.abs(t1.linhas[2].pct - 0.1) < 1e-9);
+    assert.strictEqual(t1.total.lucro, 110); assert.ok(Math.abs(t1.total.pct - 110 / 2100) < 1e-9);
+    const t2 = k.tabelaLucro(ciclos, abertas, true);
+    assert.deepStrictEqual(t2.linhas.map(l => l.ticker), ['Y', 'X']); assert.strictEqual(t2.total.lucro, 40);
+  }
   console.log('ok');
 })();

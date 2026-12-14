@@ -143,6 +143,18 @@ function lucroPorAtivo(ciclos, ini, fim) {
   return Object.entries(soma).map(([ticker, lucro]) => ({ ticker, lucro })).sort((a, b) => b.lucro - a.lucro);
 }
 
+// Resultados → tabela de lucro por ativo: primeiro as posições em aberto (lucro de agora sobre o investido), depois os
+// encerrados somados por ativo (todas as posições encerradas: lucro sobre o custo das ações vendidas); cada grupo do maior
+// lucro em R$ para o menor. soAbertos: só as abertas. Total: R$ somados; % = lucro total ÷ base total (não a soma dos %).
+function tabelaLucro(ciclos, abertas, soAbertos) {
+  const ab = abertas.filter(p => p.lucro != null).map(p => ({ ticker: p.ticker, aberto: true, lucro: p.lucro, base: p.investido }))
+    .sort((a, b) => b.lucro - a.lucro);
+  const enc = {};
+  if (!soAbertos) for (const c of ciclos) { const e = enc[c.ticker] ||= { ticker: c.ticker, aberto: false, lucro: 0, base: 0 }; e.lucro += c.lucro; e.base += c.custoVendido; }
+  const linhas = [...ab, ...Object.values(enc).sort((a, b) => b.lucro - a.lucro)].map(l => ({ ...l, pct: l.base ? l.lucro / l.base : null }));
+  const lucro = linhas.reduce((x, l) => x + l.lucro, 0), base = linhas.reduce((x, l) => x + l.base, 0);
+  return { linhas, total: { lucro, base, pct: base ? lucro / base : null } };
+}
 // Aba Compar.: último encerramento de cada ativo (a venda que zerou a posição) e o preço médio das vendas desse dia.
 // Ativo zerado mais de uma vez aparece uma vez só, com o último encerramento (mesmo que hoje esteja recomprado).
 // Devolve [{ticker, data, preco}] do encerramento mais antigo para o mais recente.
@@ -540,5 +552,5 @@ function pdfDeDesenho(paginas) {
 if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
   protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio,
   chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido,
-  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua, juntaFechamentos,
+  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua, juntaFechamentos, tabelaLucro,
   A4, A4P, largTexto, quebrarTexto, pdfDeDesenho, paginasTabela, paginaGrafico, relatorioTabela, relatorioGrafico, PALETA_PDF };

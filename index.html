@@ -234,6 +234,10 @@ label.check:has(input:disabled) { opacity:.5; }
 #gSvg .linha, #eSvg .linha, #vSvg .linha { fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
 #gSvg .mira, #eSvg .mira, #vSvg .mira { stroke:var(--mut); stroke-width:1; stroke-dasharray:3 3; }
 #gSvg .ponto, #eSvg .ponto, #vSvg .ponto { stroke:var(--card); stroke-width:2; }
+/* Resultados → Lucro de cada ativo: linha do ativo em aberto com fundo e etiqueta na cor do app */
+#tLucro tr.aberto td { background:color-mix(in srgb, var(--pri) 12%, var(--card)); }
+.tagAberto { display:inline-block; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:700; color:#fff; background:var(--pri); vertical-align:1px; }
+#tLucro td, #tLucro th { padding:6px 4px; } #tLucro td:first-child, #tLucro th:first-child { text-align:left; }
 #vSvg .recorde { stroke:var(--card); stroke-width:1.5; }
 /* legenda das bolinhas do gráfico Preço dos ativos: abaixo do título, no canto direito */
 .marcasV { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 10px; font-size:11px; color:var(--mut); margin-top:4px; }
@@ -892,6 +896,14 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
     </div>
     <button class="sec exp" data-exp="lucroAtivo">Exportar</button>
     <p class="mut">Soma o lucro de todas as posições encerradas de cada ativo com venda final nos meses escolhidos, antes do IR, do maior para o menor. Quando os ativos não cabem na tela, use a barra abaixo do gráfico ou arraste o gráfico para o lado.</p>
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Lucro de cada ativo</span></h2>
+    <div class="card">
+      <label for="tlFiltro">Mostrar</label>
+      <select id="tlFiltro"><option value="">Abertos e encerrados</option><option value="abertos">Somente ativos em aberto</option></select>
+    </div>
+    <div class="card" style="padding:6px 8px"><table class="compacto" id="tLucro" style="width:100%"></table></div>
+    <button class="sec exp" data-exp="lucroTabela">Exportar</button>
+    <p class="mut">Primeiro os ativos <b class="tagAberto">em aberto</b> (lucro de agora sobre o valor investido), depois os encerrados, cada ativo uma vez só: quando foi comprado e vendido mais de uma vez, os lucros das posições encerradas são somados (o % é sobre o custo das ações vendidas). Cada grupo vai do maior para o menor lucro em R$. Total: R$ somados; o % do Total é o lucro total sobre todo o valor investido (não a soma dos %). Lucro antes do IR.</p>
   </section>
 
   <section id="tab-dash" hidden>
@@ -975,7 +987,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <button type="button" class="ajItem" data-aj="notas"><span class="ajNomeI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Anotações</span><span aria-hidden="true">›</span></button>
     </div>
     <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.39.0 · 13/12/2026</p>
+    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.40.0 · 14/12/2026</p>
     </div>
     <div class="ajTela" id="aj-alerta" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerta Volatilidade Cabeçalho</span></b></div>
@@ -1357,7 +1369,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
 </nav>
 
 <!-- ?v= igual à versão do app: o celular busca o calc.js novo junto com a tela nova (sem misturar com o do cache) -->
-<script src="calc.js?v=1.39.0"></script>
+<script src="calc.js?v=1.40.0"></script>
 <script>
 const KEY = 'carteira-bdr';
 const vazio = { ops: [], historico: [], precos: {}, variacao: {}, nomes: {}, indices: {}, token: '', atualizado: null,
@@ -1672,6 +1684,7 @@ function render() {
   renderDiario();
   renderResultados();
   renderBarras();
+  renderTabelaLucro();
   if (!$('tab-graf').hidden) renderGraficos();
   mostrarSync();
 }
@@ -1759,6 +1772,19 @@ function renderBarras() {
   const inteiro = v => Math.round(v).toLocaleString('pt-BR');
   graficoBarras($('bGrafico'), dados.map(d => ({ ticker: d.ticker, v: d.lucro, rotulo: inteiro(d.lucro), titulo: brl(d.lucro) })), inteiro);
 }
+// Resultados → Lucro de cada ativo (tabelaLucro em calc.js): abertos primeiro, depois encerrados somados por ativo
+function renderTabelaLucro() {
+  const so = $('tlFiltro').value === 'abertos';
+  const T = tabelaLucro(ciclosEncerrados(db.ops), posicoes(db.ops, db.precos).filter(p => !p.encerrado), so);
+  tabelas.lucroTabela = !T.linhas.length ? null : [['Ativo', 'Situação', 'Lucro R$', 'Lucro %'],
+    ...T.linhas.map(l => [l.ticker, l.aberto ? 'Em aberto' : 'Encerrado', xR(l.lucro), xP(l.pct)]), ['Total', '', xR(T.total.lucro), xP(T.total.pct)]];
+  $('tLucro').innerHTML = !T.linhas.length ? '<tr><td class="mut">Nenhum ativo ainda.</td></tr>' :
+    '<tr><th>Ativo</th><th>Lucro R$</th><th>Lucro %</th></tr>' +
+    T.linhas.map(l => `<tr${l.aberto ? ' class="aberto"' : ''}><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:120px">${esc(l.ticker)}</b>${l.aberto ? ' <span class="tagAberto">aberto</span>' : ''}</td>
+      <td class="${cor(l.lucro)}">${reais(l.lucro)}</td><td class="${cor(l.pct)}">${pct(l.pct)}</td></tr>`).join('') +
+    `<tr class="soma"><th>Total</th><th class="${cor(T.total.lucro)}">${reais(T.total.lucro)}</th><th class="${cor(T.total.pct)}">${pct(T.total.pct)}</th></tr>`;
+}
+$('tlFiltro').onchange = renderTabelaLucro;
 function renderResultados() {
   // cada posição encerrada (ativo vendido e recomprado mostra a posição antiga; a carteira não muda)
   const enc = ciclosEncerrados(db.ops).map(p => ({ ...p, classe: p.classe || (ehB3(p.ticker) ? 'A' : 'F') })).sort((a, b) => b.fim.localeCompare(a.fim));
@@ -3043,7 +3069,7 @@ document.querySelector('main').addEventListener('click', e => {
 });
 const NOME_EXP = { resumo: 'Resumo', patrimonio: 'Patrimônio total', carteira: 'Carteira - Resumido Ações', lancamentos: 'Lançamentos', diario: 'Diário',
   mensal: 'Mensal', compar: 'Comparar encerrados', resultados: 'Resultados', grafG: 'Rentabilidade da carteira', grafE: 'Ativos encerrados',
-  grafV: 'Preço dos ativos', alocacao: 'Alocação da carteira', lucroAtivo: 'Lucro por ativo' };
+  grafV: 'Preço dos ativos', lucroTabela: 'Lucro de cada ativo', alocacao: 'Alocação da carteira', lucroAtivo: 'Lucro por ativo' };
 // Exportar → PDF (como no Controle Diário): folha A4 de verdade, com texto (relatorioTabela / relatorioGrafico e pdfDeDesenho em
 // calc.js), com o que a tela mostra (as mesmas linhas do Excel); valores sempre reais, mesmo com o olhinho fechado.
 // As páginas também viram imagens, só para o visualizador do app. Abre a janela com Abrir, Salvar e Compartilhar.
