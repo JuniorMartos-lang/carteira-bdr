@@ -155,6 +155,45 @@ function tabelaLucro(ciclos, abertas, soAbertos) {
   const lucro = linhas.reduce((x, l) => x + l.lucro, 0), base = linhas.reduce((x, l) => x + l.base, 0);
   return { linhas, total: { lucro, base, pct: base ? lucro / base : null } };
 }
+// Resultados → Lucro Mensal: posições encerradas agrupadas pelo mês da venda final, do mais recente para o mais antigo;
+// cada mês é uma tabelaLucro (ativos somados e total)
+function lucroMensal(ciclos) {
+  const meses = {};
+  for (const c of ciclos) (meses[c.fim.slice(0, 7)] ||= []).push(c);
+  return Object.keys(meses).sort().reverse().map(mes => ({ mes, ...tabelaLucro(meses[mes], [], false) }));
+}
+// Resultados → Otimizador Imposto Renda: por mês da venda (vendas = realizados(ops), então a venda parcial conta), do mais
+// recente para o mais antigo, sempre com o mês corrente. Ações/BDRs: 15% sobre o lucro líquido do mês, já descontado o
+// prejuízo que sobrou de meses anteriores. Fundo entra no lucro, mas não no IR (retido na fonte).
+// shortcut: day trade (20%, prejuízo só com day trade) e isenção de R$ 20 mil de ação brasileira não são tratados;
+// separar as vendas por tipo se o usuário passar a fazer essas operações.
+function irMensal(vendas, ehFundo, mesAtual) {
+  const meses = { [mesAtual]: { lucro: 0, acoes: 0 } };
+  for (const v of vendas) {
+    const m = meses[v.data.slice(0, 7)] ||= { lucro: 0, acoes: 0 };
+    m.lucro += v.realizado; if (!ehFundo(v.ticker)) m.acoes += v.realizado;
+  }
+  let prej = 0;
+  return Object.keys(meses).sort().map(mes => {
+    const m = meses[mes], liq = m.acoes - prej, r = { mes, ...m, prejAnterior: prej, base: Math.max(0, liq), ir: Math.max(0, liq) * 0.15 };
+    prej = Math.max(0, -liq);
+    return r;
+  }).reverse();
+}
+// Quantas ações vender dos ativos em prejuízo para zerar a base do IR. ativos: [{ticker, qtd (disponível), pm, preco}].
+// opcoes: cada ativo sozinho (até a quantidade que existe); plano: começa pelo maior prejuízo %, que exige vender menos
+// dinheiro, e completa com os seguintes; resta = base que ainda sobra com imposto.
+function otimizarIR(base, ativos) {
+  const vende = (a, falta) => {
+    const perda = a.pm - a.preco, qtd = Math.min(Math.floor(a.qtd), Math.ceil(falta / perda - 1e-9));
+    return { ticker: a.ticker, qtd, preco: a.preco, prejuizo: qtd * perda, resta: Math.max(0, falta - qtd * perda) };
+  };
+  const neg = ativos.filter(a => a.preco != null && a.preco < a.pm && a.qtd >= 1).sort((a, b) => a.preco / a.pm - b.preco / b.pm);
+  let resta = base;
+  const plano = [];
+  if (base > 0) for (const a of neg) { if (resta < 0.005) break; const v = vende(a, resta); plano.push(v); resta = v.resta; }
+  return { opcoes: base > 0 ? neg.map(a => vende(a, base)) : [], plano, resta };
+}
 // Aba Compar.: último encerramento de cada ativo (a venda que zerou a posição) e o preço médio das vendas desse dia.
 // Ativo zerado mais de uma vez aparece uma vez só, com o último encerramento (mesmo que hoje esteja recomprado).
 // Devolve [{ticker, data, preco}] do encerramento mais antigo para o mais recente.
@@ -552,5 +591,5 @@ function pdfDeDesenho(paginas) {
 if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
   protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio,
   chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido,
-  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua, juntaFechamentos, tabelaLucro,
+  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua, juntaFechamentos, tabelaLucro, lucroMensal, irMensal, otimizarIR,
   A4, A4P, largTexto, quebrarTexto, pdfDeDesenho, paginasTabela, paginaGrafico, relatorioTabela, relatorioGrafico, PALETA_PDF };

@@ -237,7 +237,9 @@ label.check:has(input:disabled) { opacity:.5; }
 /* Resultados → Lucro de cada ativo: linha do ativo em aberto com fundo e etiqueta na cor do app */
 #tLucro tr.aberto td { background:color-mix(in srgb, var(--pri) 12%, var(--card)); }
 .tagAberto { display:inline-block; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:700; color:#fff; background:var(--pri); vertical-align:1px; }
-#tLucro td, #tLucro th { padding:6px 4px; } #tLucro td:first-child, #tLucro th:first-child { text-align:left; }
+:is(#tLucro, #tLucroMes, #mlAtivos, #tIR, #tab-otimIR table) :is(td, th) { padding:6px 4px; } :is(#tLucro, #tLucroMes, #mlAtivos, #tIR, #tab-otimIR table) :is(td, th):first-child { text-align:left; }
+.tagMes { background:#15803d; margin-left:4px; } .tagMes.abertoMes { background:#6b7280; } #tIR tr.otim td { text-align:center; border-top:0; }
+#tLucroMes td, #mlAtivos td, #tIR td, #tab-otimIR td { padding:10px 4px; } #tLucroMes tr[data-mes] { cursor:pointer; }
 #vSvg .recorde { stroke:var(--card); stroke-width:1.5; }
 /* legenda das bolinhas do gráfico Preço dos ativos: abaixo do título, no canto direito */
 .marcasV { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 10px; font-size:11px; color:var(--mut); margin-top:4px; }
@@ -864,8 +866,8 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
         <div><label for="rIni">Mês inicial (venda)</label><select id="rIni"></select></div>
         <div><label for="rFim">Mês final (venda)</label><select id="rFim"></select></div>
       </div>
-      <div class="row" style="justify-content:flex-start; gap:8px; align-items:center"><label class="check"><input type="checkbox" id="rResumido"> Resumido</label><button type="button" class="info" style="margin-top:10px" aria-expanded="false" aria-controls="rResInfo" aria-label="O que é o Resumido">i</button>
-        <label class="check"><input type="checkbox" id="rRank" disabled> Ranking R$</label><button type="button" class="info" style="margin-top:10px" aria-expanded="false" aria-controls="rRankInfo" aria-label="Como funciona o Ranking R$">i</button></div>
+      <div class="row" style="justify-content:flex-start; gap:8px; align-items:center"><label class="check"><input type="checkbox" id="rResumido" checked autocomplete="off"> Resumido</label><button type="button" class="info" style="margin-top:10px" aria-expanded="false" aria-controls="rResInfo" aria-label="O que é o Resumido">i</button>
+        <label class="check"><input type="checkbox" id="rRank" checked autocomplete="off"> Ranking R$</label><button type="button" class="info" style="margin-top:10px" aria-expanded="false" aria-controls="rRankInfo" aria-label="Como funciona o Ranking R$">i</button></div>
       <div id="rRankInfo" class="ajuda" hidden><b>Ranking R$</b>
         <ul>
           <li>Só funciona com <b>Resumido</b> marcado. Sem ele, a caixa fica apagada e, ao desmarcar o Resumido, ela desmarca junto.</li>
@@ -875,7 +877,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
           <li>A linha Total não muda, e o "Exportar para Excel" segue a mesma ordem da tela.</li>
         </ul>
       </div>
-      <div id="rResInfo" class="ajuda" hidden>Marcado, os cartões viram uma <b>lista com uma linha por ativo</b>: ativo, data da compra, data da venda, total da venda, lucro R$ e %, IR a pagar e lucro líquido, com a linha <b>Total</b> no fim. A lista rola para o lado e a coluna Ativo fica fixa. O "Exportar para Excel" segue as mesmas colunas.</div>
+      <div id="rResInfo" class="ajuda" hidden>Vem marcado sempre que o app abre. Marcado, os cartões viram uma <b>lista com uma linha por ativo</b>: ativo, data da compra, data da venda, total da venda, lucro R$ e %, IR a pagar e lucro líquido, com a linha <b>Total</b> no fim. A lista rola para o lado e a coluna Ativo fica fixa. O "Exportar para Excel" segue as mesmas colunas.</div>
     </div>
     <div id="rLista"></div>
     <button class="sec exp" data-exp="resultados">Exportar para Excel</button>
@@ -904,6 +906,45 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
     <div class="card" style="padding:6px 8px"><table class="compacto" id="tLucro" style="width:100%"></table></div>
     <button class="sec exp" data-exp="lucroTabela">Exportar</button>
     <p class="mut">Primeiro os ativos <b class="tagAberto">em aberto</b> (lucro de agora sobre o valor investido), depois os encerrados, cada ativo uma vez só: quando foi comprado e vendido mais de uma vez, os lucros das posições encerradas são somados (o % é sobre o custo das ações vendidas). Cada grupo vai do maior para o menor lucro em R$. Total: R$ somados; o % do Total é o lucro total sobre todo o valor investido (não a soma dos %). Lucro antes do IR.</p>
+
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Lucro Mensal</span></h2>
+    <div class="card" style="padding:6px 8px"><table class="compacto" id="tLucroMes" style="width:100%"></table></div>
+    <button class="sec exp" data-exp="lucroMensal">Exportar</button>
+    <p class="mut">Toque no mês para ver os ativos dele. Só os ativos encerrados, no mês da venda final. O % é o lucro do mês sobre o custo das ações vendidas; no Total, o lucro de todos os meses sobre todo o custo (não a soma dos %). Lucro antes do IR.</p>
+
+    <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 14.5l5-6"/><circle cx="9.7" cy="9.3" r=".8"/><circle cx="14.3" cy="13.7" r=".8"/></svg><span>Otimizador Imposto Renda</span> <button type="button" class="info" aria-expanded="false" aria-controls="irInfo" aria-label="Como funciona o Otimizador Imposto Renda">i</button></h2>
+    <div id="irInfo" class="ajuda" hidden>
+      <b>Como o imposto é calculado</b>
+      <ul>
+        <li>15% sobre o lucro das vendas de ações e BDRs do mês, somando lucros e prejuízos. Venda parcial também conta.</li>
+        <li>Se um mês fecha com prejuízo, ele desconta do lucro dos meses seguintes.</li>
+        <li>Fundo entra no Lucro R$, mas não no imposto: já é retido na fonte.</li>
+        <li>É uma estimativa: não considera taxas da corretora, day trade (20%) nem a isenção de R$ 20 mil por mês das ações brasileiras (BDR não tem essa isenção). Os cartões de cima calculam 15% ativo por ativo, sem descontar prejuízos, por isso podem dar um valor maior.</li>
+      </ul>
+      <b>Botão Otimizador IR (só no mês em aberto)</b>
+      <ul>
+        <li>Se há imposto a pagar, mostra quantas ações vender dos ativos em prejuízo para o imposto do mês ficar em zero. Começa pelo ativo com maior prejuízo em %, que exige vender menos dinheiro.</li>
+        <li>As contas são feitas pelo app, com a última cotação carregada. O Gemini (chave em Ajustes → Gemini) explica a recomendação.</li>
+        <li>Para isso o app envia ao Gemini, do Google, o lucro e o imposto do mês e, dos ativos em prejuízo, o código, a quantidade a vender, o preço e o prejuízo.</li>
+      </ul>
+    </div>
+    <div class="card" style="padding:6px 8px"><table class="compacto" id="tIR" style="width:100%"></table></div>
+    <button class="sec exp" data-exp="irMensal">Exportar</button>
+    <p class="mut">Estimativa: 15% sobre o lucro das vendas de ações e BDRs do mês, já descontados os prejuízos. O imposto de um mês é pago por DARF até o último dia útil do mês seguinte.</p>
+  </section>
+
+  <section id="tab-otimIR" hidden>
+    <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 14.5l5-6"/><circle cx="9.7" cy="9.3" r=".8"/><circle cx="14.3" cy="13.7" r=".8"/></svg><span id="oiTitulo"></span></b></div>
+    <div class="card" style="padding:6px 8px"><table class="compacto" id="oiResumo" style="width:100%"></table></div>
+    <div id="oiPlano"></div>
+    <div class="card" id="oiIaBox" hidden><b>Recomendação da IA</b><p id="oiIa" style="margin:6px 0 0; white-space:pre-line" aria-live="polite"></p></div>
+    <p class="mut" id="oiNota"></p>
+  </section>
+
+  <section id="tab-mesLucro" hidden>
+    <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="mlTitulo"></span></b></div>
+    <div class="card" style="padding:6px 8px"><table class="compacto" id="mlAtivos" style="width:100%"></table></div>
+    <p class="mut">Ativos encerrados neste mês, do maior para o menor lucro em R$. Lucro antes do IR.</p>
   </section>
 
   <section id="tab-dash" hidden>
@@ -987,7 +1028,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <button type="button" class="ajItem" data-aj="notas"><span class="ajNomeI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Anotações</span><span aria-hidden="true">›</span></button>
     </div>
     <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.41.0 · 23/12/2026</p>
+    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.42.0 · 23/12/2026</p>
     </div>
     <div class="ajTela" id="aj-alerta" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerta Volatilidade Cabeçalho</span></b></div>
@@ -1369,7 +1410,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
 </nav>
 
 <!-- ?v= igual à versão do app: o celular busca o calc.js novo junto com a tela nova (sem misturar com o do cache) -->
-<script src="calc.js?v=1.40.0"></script>
+<script src="calc.js?v=1.42.0"></script>
 <script>
 const KEY = 'carteira-bdr';
 const vazio = { ops: [], historico: [], precos: {}, variacao: {}, nomes: {}, indices: {}, token: '', atualizado: null,
@@ -1694,6 +1735,8 @@ function render() {
   renderResultados();
   renderBarras();
   renderTabelaLucro();
+  renderLucroMensal();
+  renderIR();
   if (!$('tab-graf').hidden) renderGraficos();
   mostrarSync();
 }
@@ -1794,6 +1837,92 @@ function renderTabelaLucro() {
     `<tr class="soma"><th>Total</th><th class="${cor(T.total.lucro)}">${reais(T.total.lucro)}</th><th class="${cor(T.total.pct)}">${pct(T.total.pct)}</th></tr>`;
 }
 $('tlFiltro').onchange = renderTabelaLucro;
+const nomeMesM = m => { const n = nomeMes(m); return n[0].toUpperCase() + n.slice(1); }; // '2026-12' → 'Dez. de 26'
+// Lucro Mensal: um mês por linha; tocar no mês abre a tela dele com os ativos (desliza, seta ‹ e voltar do Android)
+function renderLucroMensal() {
+  const ciclos = ciclosEncerrados(db.ops), ms = lucroMensal(ciclos), t = tabelaLucro(ciclos, [], false).total;
+  tabelas.lucroMensal = !ms.length ? null : [['Mês', 'Lucro R$', 'Lucro %'], ...ms.map(m => [nomeMesM(m.mes), xR(m.total.lucro), xP(m.total.pct)]), ['Total', xR(t.lucro), xP(t.pct)]];
+  $('tLucroMes').innerHTML = !ms.length ? '<tr><td class="mut">Nenhum ativo encerrado ainda.</td></tr>' :
+    '<tr><th>Mês</th><th>Lucro R$</th><th>Lucro %</th></tr>' +
+    ms.map(m => `<tr data-mes="${m.mes}"><td><b>${nomeMesM(m.mes)}</b> <span class="mut">›</span></td><td class="${cor(m.total.lucro)}">${reais(m.total.lucro)}</td><td class="${cor(m.total.pct)}">${pct(m.total.pct)}</td></tr>`).join('') +
+    `<tr class="soma"><th>Total</th><th class="${cor(t.lucro)}">${reais(t.lucro)}</th><th class="${cor(t.pct)}">${pct(t.pct)}</th></tr>`;
+}
+function mesLucroDesenha(mes) {
+  const m = lucroMensal(ciclosEncerrados(db.ops)).find(x => x.mes === mes) || { linhas: [], total: {} };
+  $('mlTitulo').textContent = 'Lucro – ' + nomeMesM(mes);
+  $('mlAtivos').innerHTML = '<tr><th>Ativo</th><th>Lucro %</th><th>Lucro R$</th></tr>' +
+    m.linhas.map(l => `<tr><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:150px">${esc(l.ticker)}</b></td><td class="${cor(l.pct)}">${pct(l.pct)}</td><td class="${cor(l.lucro)}">${reais(l.lucro)}</td></tr>`).join('') +
+    `<tr class="soma"><th>Total</th><th class="${cor(m.total.pct)}">${pct(m.total.pct)}</th><th class="${cor(m.total.lucro)}">${reais(m.total.lucro)}</th></tr>`;
+}
+$('tLucroMes').addEventListener('click', e => {
+  const mes = e.target.closest('tr[data-mes]')?.dataset.mes; if (!mes) return;
+  ativoScroll = scrollY; ativoBase = 'result'; ativoTela = 'mesLucro';
+  history.pushState({ ativo: mes, base: 'result', tela: 'mesLucro' }, '');
+  ativoMostra(mes, 'ajDeDir'); scrollTo(0, 0);
+});
+// Otimizador Imposto Renda: IR por mês; no mês corrente, o botão abre a tela com quantas ações vender para zerar o IR
+const irMeses = () => { const cl = Object.fromEntries(posicoesComClasse().map(p => [p.ticker, p.classe]));
+  return irMensal(realizados(db.ops), t => cl[t] === 'F', hoje().slice(0, 7)); };
+function renderIR() {
+  const ms = irMeses(), atual = hoje().slice(0, 7), soma = k => ms.reduce((s, m) => s + m[k], 0);
+  tabelas.irMensal = [['Mês', 'Situação', 'Lucro R$', 'IR a pagar R$'], ...ms.map(m => [nomeMesM(m.mes), m.mes < atual ? 'Encerrado' : 'Em aberto', xR(m.lucro), xR(m.ir)]), ['Total', '', xR(soma('lucro')), xR(soma('ir'))]];
+  $('tIR').innerHTML = '<tr><th>Mês</th><th>Lucro R$</th><th>IR a pagar R$</th></tr>' +
+    ms.map(m => { const ab = m.mes >= atual;
+      return `<tr><td style="white-space:nowrap"><b>${nomeMesM(m.mes)}</b> <span class="tagAberto tagMes${ab ? ' abertoMes' : ''}">${ab ? 'em aberto' : 'encerrado'}</span></td><td class="${cor(m.lucro)}">${reais(m.lucro)}</td><td class="${m.ir > 0 ? 'dn' : ''}">${reais(m.ir)}</td></tr>` +
+        (m.mes === atual ? '<tr class="otim"><td colspan="3"><button type="button" id="irOtimizar">Otimizador IR</button></td></tr>' : ''); }).join('') +
+    `<tr class="soma"><th>Total</th><th class="${cor(soma('lucro'))}">${reais(soma('lucro'))}</th><th>${reais(soma('ir'))}</th></tr>`;
+}
+// comprado hoje fica de fora: vender no mesmo dia é day trade, e o prejuízo dele não desconta o lucro das vendas comuns
+function otimIRDados(mes) {
+  const m = irMeses().find(x => x.mes === mes) || { mes, lucro: 0, acoes: 0, prejAnterior: 0, base: 0, ir: 0 };
+  const compradoHoje = t => db.ops.filter(o => o.ticker === t && o.tipo === 'C' && o.data === hoje()).reduce((s, o) => s + o.qtd, 0);
+  const ativos = posicoesComClasse().filter(p => !p.encerrado && p.classe === 'A').map(p => ({ ticker: p.ticker, qtd: p.qtd - compradoHoje(p.ticker), pm: p.pm, preco: p.preco }));
+  return { m, ...otimizarIR(m.base, ativos) };
+}
+function otimIRDesenha(mes) {
+  const { m, plano, opcoes, resta } = otimIRDados(mes), num = q => q.toLocaleString('pt-BR');
+  const lin = (n, v, c = '') => `<tr><td>${n}</td><td class="${c}"><b>${reais(v)}</b></td></tr>`;
+  $('oiTitulo').textContent = 'Otimizador IR – ' + nomeMesM(mes);
+  $('oiResumo').innerHTML = lin('Lucro das vendas de ações no mês R$', m.acoes, cor(m.acoes)) +
+    (m.prejAnterior ? lin('Prejuízo de meses anteriores R$', -m.prejAnterior, 'dn') : '') + lin('IR a pagar hoje R$ (15%)', m.ir, m.ir > 0 ? 'dn' : '') +
+    (plano.length ? lin('IR depois das vendas abaixo R$', resta * 0.15, resta > 0 ? 'dn' : 'up') : '');
+  const tab = (ls, sobra) => `<table class="compacto" style="width:100%"><tr><th>Ativo</th><th>Vender</th><th>Preço R$</th><th>Prejuízo R$</th>${sobra ? '<th>IR que<br>sobra R$</th>' : ''}</tr>` +
+    ls.map(l => `<tr><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:${sobra ? 66 : 110}px">${esc(l.ticker)}</b></td><td><b>${num(l.qtd)}</b></td><td>${reais(l.preco)}</td><td class="dn">${reais(-l.prejuizo)}</td>${sobra ? `<td>${reais(l.resta * 0.15)}</td>` : ''}</tr>`).join('') + '</table>';
+  $('oiPlano').innerHTML = !m.base ? '<div class="card">Não há imposto a pagar neste mês. Não é preciso vender nada.</div>' :
+    !plano.length ? '<div class="card">Há imposto a pagar, mas nenhuma ação da carteira está em prejuízo agora (com cotação carregada e sem contar as compradas hoje). Não há como reduzir o imposto por este caminho.</div>' :
+    `<div class="card" style="padding:10px 8px 6px"><b>Quanto vender</b>${tab(plano)}${resta > 0 ? '<p class="mut" style="margin:6px 0 0">O prejuízo dos ativos em aberto não chega para zerar o imposto, só para diminuir.</p>' : ''}</div>` +
+    (opcoes.length > 1 ? `<div class="card" style="padding:10px 8px 6px"><b>Usando um ativo só</b>${tab(opcoes, true)}</div>` : '');
+  $('oiNota').textContent = !plano.length ? '' : 'Contas feitas com as cotações de ' + (db.atualizado ? new Date(db.atualizado).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).replace(', ', ' às ') : 'data desconhecida') +
+    ': toque em Atualizar cotações no Resumo antes de decidir. A venda precisa ser feita ainda neste mês. Não recompre o mesmo ativo no mesmo dia: vira day trade e o prejuízo deixa de descontar. Se recomprar depois, o preço médio fica menor e o imposto pode só ser adiado. É uma simulação, não recomendação de investimento: confirme com o seu contador.';
+}
+let otimIRPedido = 0; // só a última consulta escreve na tela
+async function otimIRConsulta(mes) {
+  const { m, plano, opcoes, resta } = otimIRDados(mes), n = ++otimIRPedido;
+  $('oiIaBox').hidden = !plano.length;
+  if (!plano.length) return; // nada a otimizar: não gasta consulta
+  if (!db.geminiKey) { $('oiIa').textContent = 'Para a IA explicar a recomendação, cadastre a chave em Ajustes → Gemini (IA C/V). As contas acima já valem sem ela.'; return; }
+  $('oiIa').textContent = 'Consultando a IA...';
+  const itens = ls => ls.map(l => `- ${l.ticker}: vender ${l.qtd} a R$ ${reais(l.preco)}, prejuízo de R$ ${reais(l.prejuizo)}, IR que sobra R$ ${reais(l.resta * 0.15)}`).join('\n');
+  let txt;
+  try {
+    txt = await gemini('Você explica imposto de renda sobre venda de BDRs e ações no Brasil para uma pessoa leiga. O aplicativo já fez as contas abaixo; ' +
+      'não refaça, não mude e não invente números, e não cite outras regras de imposto. Em português simples, sem markdown, em até 110 palavras: diga quantas ações vender de cada ativo do plano, ' +
+      'por que isso ' + (resta > 0 ? 'diminui (mas não zera)' : 'zera') + ' o imposto do mês, e compare em uma frase com as opções de um ativo só, se houver mais de uma. ' +
+      'Termine lembrando de não recomprar o mesmo ativo no mesmo dia.\n\n' +
+      `Lucro das vendas no mês: R$ ${reais(m.acoes)}\nPrejuízo de meses anteriores: R$ ${reais(m.prejAnterior)}\nIR a pagar hoje: R$ ${reais(m.ir)}\nIR depois do plano: R$ ${reais(resta * 0.15)}\n` +
+      `Plano recomendado (vendas em sequência):\n${itens(plano)}\nOpções usando um ativo só:\n${itens(opcoes)}`);
+    txt = txt.replace(/\*\*/g, '').trim() || 'A IA não respondeu. As contas acima continuam valendo.';
+  } catch (e) { txt = 'Não foi possível consultar a IA: ' + e.message + '. As contas acima continuam valendo.'; }
+  if (n === otimIRPedido) $('oiIa').textContent = txt;
+}
+$('tIR').addEventListener('click', e => {
+  if (!e.target.closest('#irOtimizar')) return;
+  const mes = hoje().slice(0, 7);
+  ativoScroll = scrollY; ativoBase = 'result'; ativoTela = 'otimIR';
+  history.pushState({ ativo: mes, base: 'result', tela: 'otimIR' }, '');
+  ativoMostra(mes, 'ajDeDir'); scrollTo(0, 0);
+  otimIRConsulta(mes);
+});
 function renderResultados() {
   // cada posição encerrada (ativo vendido e recomprado mostra a posição antiga; a carteira não muda)
   const enc = ciclosEncerrados(db.ops).map(p => ({ ...p, classe: p.classe || (ehB3(p.ticker) ? 'A' : 'F') })).sort((a, b) => b.fim.localeCompare(a.fim));
@@ -2244,7 +2373,7 @@ document.querySelectorAll('.ajSeta').forEach(b => b.onclick = () => history.back
 let ativoAberto = false, ativoScroll = 0, ativoBase = 'resumo', ativoTela = 'ativo'; // aba de onde veio e tela aberta
 function ativoMostra(tk, anim) {
   ativoAberto = !!tk;
-  if (tk) (ativoTela === 'iaAtivo' ? iaAtivoDesenha : ativoDesenha)(tk);
+  if (tk) ({ ativo: ativoDesenha, iaAtivo: iaAtivoDesenha, mesLucro: mesLucroDesenha, otimIR: otimIRDesenha })[ativoTela](tk);
   $('tab-' + ativoTela).hidden = !tk; $('tab-' + ativoBase).hidden = !!tk; $('barra').hidden = !!tk || ativoBase !== 'resumo';
   document.body.classList.toggle('ajAba', !!tk);
   const el = $(tk ? 'tab-' + ativoTela : 'tab-' + ativoBase);
@@ -3079,7 +3208,7 @@ document.querySelector('main').addEventListener('click', e => {
 });
 const NOME_EXP = { resumo: 'Resumo', patrimonio: 'Patrimônio total', carteira: 'Carteira - Resumido Ações', lancamentos: 'Lançamentos', diario: 'Diário',
   mensal: 'Mensal', compar: 'Comparar encerrados', resultados: 'Resultados', grafG: 'Rentabilidade da carteira', grafE: 'Ativos encerrados',
-  grafV: 'Preço dos ativos', lucroTabela: 'Lucro de cada ativo', alocacao: 'Alocação da carteira', lucroAtivo: 'Lucro por ativo' };
+  grafV: 'Preço dos ativos', lucroTabela: 'Lucro de cada ativo', lucroMensal: 'Lucro Mensal', irMensal: 'Otimizador Imposto Renda', alocacao: 'Alocação da carteira', lucroAtivo: 'Lucro por ativo' };
 // Exportar → PDF (como no Controle Diário): folha A4 de verdade, com texto (relatorioTabela / relatorioGrafico e pdfDeDesenho em
 // calc.js), com o que a tela mostra (as mesmas linhas do Excel); valores sempre reais, mesmo com o olhinho fechado.
 // As páginas também viram imagens, só para o visualizador do app. Abre a janela com Abrir, Salvar e Compartilhar.

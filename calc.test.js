@@ -276,5 +276,26 @@ assert.strictEqual(posicoes(opsCiclo, {}).find(p => p.ticker === 'SPCX34').qtd, 
     const t2 = k.tabelaLucro(ciclos, abertas, true);
     assert.deepStrictEqual(t2.linhas.map(l => l.ticker), ['Y', 'X']); assert.strictEqual(t2.total.lucro, 40);
   }
+  // Resultados → Lucro Mensal: pelo mês da venda final, mais recente primeiro; mesmo ativo somado dentro do mês
+  {
+    const c = (ticker, fim, lucro, custoVendido) => ({ ticker, fim, lucro, custoVendido });
+    const m = k.lucroMensal([c('A', '2026-10-05', 100, 1000), c('B', '2026-10-31', -50, 500), c('A', '2026-10-20', 20, 200), c('A', '2027-01-02', 5, 100)]);
+    assert.deepStrictEqual(m.map(x => [x.mes, x.total.lucro]), [['2027-01', 5], ['2026-10', 70]]);
+    assert.deepStrictEqual(m[1].linhas.map(l => [l.ticker, l.lucro]), [['A', 120], ['B', -50]]);
+    perto(m[1].total.pct, 70 / 1700); assert.deepStrictEqual(k.lucroMensal([]), []);
+  }
+  // Otimizador IR: prejuízo de um mês desconta nos seguintes; fundo não paga aqui; mês corrente sempre aparece
+  {
+    const v = (data, ticker, realizado) => ({ data, ticker, realizado });
+    const m = k.irMensal([v('2026-08-10', 'A', 100), v('2026-08-20', 'B', -300), v('2026-09-01', 'A', 150), v('2026-10-01', 'A', 1050), v('2026-10-02', 'FD', 500)], t => t === 'FD', '2026-11');
+    assert.deepStrictEqual(m.map(x => [x.mes, x.lucro, x.prejAnterior, x.base]), [['2026-11', 0, 0, 0], ['2026-10', 1550, 50, 1000], ['2026-09', 150, 200, 0], ['2026-08', -200, 0, 0]]);
+    perto(m[1].ir, 150);
+    const at = [{ ticker: 'X', qtd: 100, pm: 20, preco: 13 }, { ticker: 'Y', qtd: 10, pm: 50, preco: 25 }, { ticker: 'Z', qtd: 5, pm: 10, preco: 12 }, { ticker: 'S', qtd: 5, pm: 10, preco: null }];
+    const o = k.otimizarIR(600, at); // Y (−50%) inteiro = 250; faltam 350 = 50 de X
+    assert.deepStrictEqual(o.plano.map(p => [p.ticker, p.qtd, p.prejuizo]), [['Y', 10, 250], ['X', 50, 350]]); assert.strictEqual(o.resta, 0);
+    assert.deepStrictEqual(o.opcoes.map(p => [p.ticker, p.qtd, p.resta]), [['Y', 10, 350], ['X', 86, 0]]);
+    assert.strictEqual(k.otimizarIR(5000, at).resta, 5000 - 250 - 700); // não há prejuízo suficiente
+    assert.deepStrictEqual(k.otimizarIR(0, at), { opcoes: [], plano: [], resta: 0 });
+  }
   console.log('ok');
 })();
