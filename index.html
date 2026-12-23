@@ -926,6 +926,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <b>Botão Otimizador IR (só no mês em aberto)</b>
       <ul>
         <li>Se há imposto a pagar, mostra quantas ações vender dos ativos em prejuízo para o imposto do mês ficar em zero. Começa pelo ativo com maior prejuízo em %, que exige vender menos dinheiro.</li>
+        <li>No fim da tela, <b>Mesclando os ativos em prejuízo</b> divide a venda entre todos eles (com dois ou mais); desmarque um ativo para tirá-lo da conta.</li>
         <li>As contas são feitas pelo app, com a última cotação carregada. O Gemini (chave em Ajustes → Gemini) explica a recomendação.</li>
         <li>Para isso o app envia ao Gemini, do Google, o lucro e o imposto do mês e, dos ativos em prejuízo, o código, a quantidade a vender, o preço e o prejuízo.</li>
       </ul>
@@ -940,6 +941,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
     <div class="card" style="padding:6px 8px"><table class="compacto" id="oiResumo" style="width:100%"></table></div>
     <div id="oiPlano"></div>
     <div class="card" id="oiIaBox" hidden><b>Recomendação da IA</b><p id="oiIa" style="margin:6px 0 0; white-space:pre-line" aria-live="polite"></p></div>
+    <div class="card" id="oiMescla" style="padding:10px 8px 6px" hidden></div>
     <p class="mut" id="oiNota"></p>
   </section>
 
@@ -1030,7 +1032,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <button type="button" class="ajItem" data-aj="notas"><span class="ajNomeI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Anotações</span><span aria-hidden="true">›</span></button>
     </div>
     <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.42.1 · 23/12/2026</p>
+    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.43.0 · 23/12/2026</p>
     </div>
     <div class="ajTela" id="aj-alerta" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerta Volatilidade Cabeçalho</span></b></div>
@@ -1412,7 +1414,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
 </nav>
 
 <!-- ?v= igual à versão do app: o celular busca o calc.js novo junto com a tela nova (sem misturar com o do cache) -->
-<script src="calc.js?v=1.42.0"></script>
+<script src="calc.js?v=1.43.0"></script>
 <script>
 const KEY = 'carteira-bdr';
 const vazio = { ops: [], historico: [], precos: {}, variacao: {}, nomes: {}, indices: {}, token: '', atualizado: null,
@@ -1461,7 +1463,7 @@ const brl = n => n == null ? '—' : n.toLocaleString('pt-BR', { style: 'currenc
 const reais = n => n == null ? '—' : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // patrimônio não aplicado gravado no dia (dias antes de INICIO_NA não têm: 0, Diário igual ao de antes)
 const naDe = s => s.na ?? 0;
-// regra do olhinho do topo: valores investidos/totais escondidos até tocar no olho; % sempre visíveis; lucros em R$ só somem na tabela do Resumo
+// regra do olhinho do topo: valores investidos/totais escondidos até tocar no olho; % sempre visíveis; lucros em R$ somem no Resumo e em Resultados
 const ocR = n => mostrarValores ? brl(n) : 'R$ ••••••', ocN = n => mostrarValores || n == null ? reais(n) : '••••••';
 // Resumo, Patrimônio total e Otimizador IR nunca rolam para o lado: se a tabela não couber na tela, a letra diminui até caber (mínimo 8 px; 16 = margens do cartão)
 const cabeNaTela = () => ['tResumo', 'tPatrimonio', 'tIR'].forEach(id => {
@@ -1823,8 +1825,8 @@ function renderBarras() {
   graficosPdf.lucroAtivo = { titulo: $('bTitulo').textContent, tipo: 'barra', rotulos: dados.map(d => d.ticker), series: [{ vals: dados.map(d => d.lucro) }],
     fmtY: v => Math.round(v).toLocaleString('pt-BR') };
   if (!dados.length) { $('bGrafico').innerHTML = `<p class="mut">${db.ops.length && meses.length ? 'Nenhum ativo encerrado com esses filtros.' : 'Nenhum ativo encerrado ainda.'}</p>`; return; }
-  const inteiro = v => Math.round(v).toLocaleString('pt-BR');
-  graficoBarras($('bGrafico'), dados.map(d => ({ ticker: d.ticker, v: d.lucro, rotulo: inteiro(d.lucro), titulo: brl(d.lucro) })), inteiro);
+  const inteiro = v => mostrarValores ? Math.round(v).toLocaleString('pt-BR') : '•••'; // segue o olhinho
+  graficoBarras($('bGrafico'), dados.map(d => ({ ticker: d.ticker, v: d.lucro, rotulo: inteiro(d.lucro), titulo: ocR(d.lucro) })), inteiro);
 }
 // Resultados → Lucro de cada ativo (tabelaLucro em calc.js): abertos primeiro, depois encerrados somados por ativo
 function renderTabelaLucro() {
@@ -1835,8 +1837,8 @@ function renderTabelaLucro() {
   $('tLucro').innerHTML = !T.linhas.length ? '<tr><td class="mut">Nenhum ativo ainda.</td></tr>' :
     '<tr><th>Ativo</th><th>Lucro R$</th><th>Lucro %</th></tr>' +
     T.linhas.map(l => `<tr${l.aberto ? ' class="aberto"' : ''}><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:120px">${esc(l.ticker)}</b>${l.aberto ? ' <span class="tagAberto">aberto</span>' : ''}</td>
-      <td class="${cor(l.lucro)}">${reais(l.lucro)}</td><td class="${cor(l.pct)}">${pct(l.pct)}</td></tr>`).join('') +
-    `<tr class="soma"><th>Total</th><th class="${cor(T.total.lucro)}">${reais(T.total.lucro)}</th><th class="${cor(T.total.pct)}">${pct(T.total.pct)}</th></tr>`;
+      <td class="${cor(l.lucro)}">${ocN(l.lucro)}</td><td class="${cor(l.pct)}">${pct(l.pct)}</td></tr>`).join('') +
+    `<tr class="soma"><th>Total</th><th class="${cor(T.total.lucro)}">${ocN(T.total.lucro)}</th><th class="${cor(T.total.pct)}">${pct(T.total.pct)}</th></tr>`;
 }
 $('tlFiltro').onchange = renderTabelaLucro;
 const nomeMesM = m => { const n = nomeMes(m); return n[0].toUpperCase() + n.slice(1); }; // '2026-12' → 'Dez. de 26'
@@ -1846,15 +1848,15 @@ function renderLucroMensal() {
   tabelas.lucroMensal = !ms.length ? null : [['Mês', 'Lucro R$', 'Lucro %'], ...ms.map(m => [nomeMesM(m.mes), xR(m.total.lucro), xP(m.total.pct)]), ['Total', xR(t.lucro), xP(t.pct)]];
   $('tLucroMes').innerHTML = !ms.length ? '<tr><td class="mut">Nenhum ativo encerrado ainda.</td></tr>' :
     '<tr><th>Mês</th><th>Lucro R$</th><th>Lucro %</th></tr>' +
-    ms.map(m => `<tr data-mes="${m.mes}"><td><b>${nomeMesM(m.mes)}</b> <span class="mut">›</span></td><td class="${cor(m.total.lucro)}">${reais(m.total.lucro)}</td><td class="${cor(m.total.pct)}">${pct(m.total.pct)}</td></tr>`).join('') +
-    `<tr class="soma"><th>Total</th><th class="${cor(t.lucro)}">${reais(t.lucro)}</th><th class="${cor(t.pct)}">${pct(t.pct)}</th></tr>`;
+    ms.map(m => `<tr data-mes="${m.mes}"><td><b>${nomeMesM(m.mes)}</b> <span class="mut">›</span></td><td class="${cor(m.total.lucro)}">${ocN(m.total.lucro)}</td><td class="${cor(m.total.pct)}">${pct(m.total.pct)}</td></tr>`).join('') +
+    `<tr class="soma"><th>Total</th><th class="${cor(t.lucro)}">${ocN(t.lucro)}</th><th class="${cor(t.pct)}">${pct(t.pct)}</th></tr>`;
 }
 function mesLucroDesenha(mes) {
   const m = lucroMensal(ciclosEncerrados(db.ops)).find(x => x.mes === mes) || { linhas: [], total: {} };
   $('mlTitulo').textContent = 'Lucro – ' + nomeMesM(mes);
   $('mlAtivos').innerHTML = '<tr><th>Ativo</th><th>Lucro %</th><th>Lucro R$</th></tr>' +
-    m.linhas.map(l => `<tr><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:150px">${esc(l.ticker)}</b></td><td class="${cor(l.pct)}">${pct(l.pct)}</td><td class="${cor(l.lucro)}">${reais(l.lucro)}</td></tr>`).join('') +
-    `<tr class="soma"><th>Total</th><th class="${cor(m.total.pct)}">${pct(m.total.pct)}</th><th class="${cor(m.total.lucro)}">${reais(m.total.lucro)}</th></tr>`;
+    m.linhas.map(l => `<tr><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:150px">${esc(l.ticker)}</b></td><td class="${cor(l.pct)}">${pct(l.pct)}</td><td class="${cor(l.lucro)}">${ocN(l.lucro)}</td></tr>`).join('') +
+    `<tr class="soma"><th>Total</th><th class="${cor(m.total.pct)}">${pct(m.total.pct)}</th><th class="${cor(m.total.lucro)}">${ocN(m.total.lucro)}</th></tr>`;
 }
 $('tLucroMes').addEventListener('click', e => {
   const mes = e.target.closest('tr[data-mes]')?.dataset.mes; if (!mes) return;
@@ -1870,25 +1872,48 @@ function renderIR() {
   tabelas.irMensal = [['Mês', 'Situação', 'Lucro R$', 'IR a pagar R$'], ...ms.map(m => [nomeMesM(m.mes), m.mes < atual ? 'Encerrado' : 'Em aberto', xR(m.lucro), xR(m.ir)]), ['Total', '', xR(soma('lucro')), xR(soma('ir'))]];
   $('tIR').innerHTML = '<tr><th>Mês</th><th>Lucro R$</th><th>IR a<br>pagar R$</th></tr>' +
     ms.map(m => { const ab = m.mes >= atual;
-      return `<tr><td style="white-space:nowrap"><b>${nomeMesM(m.mes)}</b> <span class="tagAberto tagMes${ab ? ' abertoMes' : ''}">${ab ? 'em aberto' : 'encerrado'}</span>${m.mes === atual ? '<button type="button" id="irOtimizar" class="tagAberto">Otimizador IR</button>' : ''}</td><td class="${cor(m.lucro)}">${reais(m.lucro)}</td><td class="${m.ir > 0 ? 'dn' : ''}">${reais(m.ir)}</td></tr>`; }).join('') +
-    `<tr class="soma"><th>Total</th><th class="${cor(soma('lucro'))}">${reais(soma('lucro'))}</th><th>${reais(soma('ir'))}</th></tr>`;
+      return `<tr><td style="white-space:nowrap"><b>${nomeMesM(m.mes)}</b> <span class="tagAberto tagMes${ab ? ' abertoMes' : ''}">${ab ? 'em aberto' : 'encerrado'}</span>${m.mes === atual ? '<button type="button" id="irOtimizar" class="tagAberto">Otimizador IR</button>' : ''}</td><td class="${cor(m.lucro)}">${ocN(m.lucro)}</td><td class="${m.ir > 0 ? 'dn' : ''}">${ocN(m.ir)}</td></tr>`; }).join('') +
+    `<tr class="soma"><th>Total</th><th class="${cor(soma('lucro'))}">${ocN(soma('lucro'))}</th><th>${ocN(soma('ir'))}</th></tr>`;
 }
 // comprado hoje fica de fora: vender no mesmo dia é day trade, e o prejuízo dele não desconta o lucro das vendas comuns
 function otimIRDados(mes) {
   const m = irMeses().find(x => x.mes === mes) || { mes, lucro: 0, acoes: 0, prejAnterior: 0, base: 0, ir: 0 };
   const compradoHoje = t => db.ops.filter(o => o.ticker === t && o.tipo === 'C' && o.data === hoje()).reduce((s, o) => s + o.qtd, 0);
   const ativos = posicoesComClasse().filter(p => !p.encerrado && p.classe === 'A').map(p => ({ ticker: p.ticker, qtd: p.qtd - compradoHoje(p.ticker), pm: p.pm, preco: p.preco }));
-  return { m, ...otimizarIR(m.base, ativos) };
+  return { m, ativos, ...otimizarIR(m.base, ativos) };
 }
+// mescla: divide a venda entre todos os ativos em prejuízo; a caixa de cada um tira ou põe o ativo e refaz a conta
+const oiFora = new Set(); // desmarcados, só enquanto a tela está aberta
+function otimIRMescla(mes) {
+  const { m, ativos, opcoes } = otimIRDados(mes), box = $('oiMescla');
+  box.hidden = !opcoes.length;
+  if (opcoes.length < 2) { box.innerHTML = '<b>Mesclando os ativos em prejuízo</b><p class="mut" style="margin:6px 0 0">Só um ativo está em prejuízo agora. Com dois ou mais, aparece aqui a sugestão dividindo a venda entre eles.</p>'; return; }
+  const { plano, resta } = mesclarIR(m.base, ativos.filter(a => !oiFora.has(a.ticker))), por = Object.fromEntries(plano.map(l => [l.ticker, l]));
+  box.innerHTML = `<b>Mesclando os ativos em prejuízo</b><p class="mut" style="margin:4px 0">Divide a venda entre os ativos marcados, conforme o prejuízo de cada um. Desmarque o que não quer vender: a conta é refeita na hora.</p>
+    <table class="compacto" style="width:100%"><tr><th>Ativo</th><th>Vender</th><th>Preço R$</th><th>Prejuízo R$</th></tr>` +
+    opcoes.map(o => { const l = por[o.ticker];
+      return `<tr><td style="white-space:nowrap"><label class="check" style="margin:0; gap:6px"><input type="checkbox" data-mescla="${esc(o.ticker)}"${l ? ' checked' : ''}><span>${logo(o.ticker)}<b class="tkN" style="max-width:90px">${esc(o.ticker)}</b></span></label></td><td><b>${l ? l.qtd.toLocaleString('pt-BR') : '—'}</b></td><td>${reais(o.preco)}</td><td class="${l ? 'dn' : ''}">${l ? ocN(-l.prejuizo) : '—'}</td></tr>`; }).join('') +
+    `<tr class="soma"><th>Total</th><td></td><td></td><th class="dn">${ocN(-plano.reduce((s, l) => s + l.prejuizo, 0) || 0)}</th></tr>
+      <tr><td colspan="3">IR depois destas vendas R$</td><td class="${resta > 0 ? 'dn' : 'up'}"><b>${ocN(resta * 0.15)}</b></td></tr></table>` +
+    (!plano.length ? '<p class="mut" style="margin:6px 0 0">Marque pelo menos um ativo.</p>' : resta > 0 ? '<p class="mut" style="margin:6px 0 0">Os ativos marcados não chegam para zerar o imposto. Marque mais algum, se houver.</p>' : '');
+}
+$('oiMescla').addEventListener('change', e => {
+  const t = e.target.dataset.mescla; if (!t) return;
+  oiFora[e.target.checked ? 'delete' : 'add'](t);
+  otimIRMescla(hoje().slice(0, 7));
+  document.querySelector(`#oiMescla [data-mescla="${CSS.escape(t)}"]`)?.focus({ preventScroll: true });
+});
 function otimIRDesenha(mes) {
+  oiFora.clear(); otimIRMescla(mes);
   const { m, plano, opcoes, resta } = otimIRDados(mes), num = q => q.toLocaleString('pt-BR');
-  const lin = (n, v, c = '') => `<tr><td>${n}</td><td class="${c}"><b>${reais(v)}</b></td></tr>`;
+  const lin = (n, v, c = '') => `<tr><td>${n}</td><td class="${c}"><b>${ocN(v)}</b></td></tr>`;
+  if (!mostrarValores) $('oiIa').textContent = 'Valores escondidos pelo olhinho. Volte, toque no olhinho do topo e abra o Otimizador IR de novo para ver os valores e a recomendação da IA.';
   $('oiTitulo').textContent = 'Otimizador IR – ' + nomeMesM(mes);
   $('oiResumo').innerHTML = lin('Lucro das vendas de ações no mês R$', m.acoes, cor(m.acoes)) +
     (m.prejAnterior ? lin('Prejuízo de meses anteriores R$', -m.prejAnterior, 'dn') : '') + lin('IR a pagar hoje R$ (15%)', m.ir, m.ir > 0 ? 'dn' : '') +
     (plano.length ? lin('IR depois das vendas abaixo R$', resta * 0.15, resta > 0 ? 'dn' : 'up') : '');
   const tab = (ls, sobra) => `<table class="compacto" style="width:100%"><tr><th>Ativo</th><th>Vender</th><th>Preço R$</th><th>Prejuízo R$</th>${sobra ? '<th>IR que<br>sobra R$</th>' : ''}</tr>` +
-    ls.map(l => `<tr><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:${sobra ? 66 : 110}px">${esc(l.ticker)}</b></td><td><b>${num(l.qtd)}</b></td><td>${reais(l.preco)}</td><td class="dn">${reais(-l.prejuizo)}</td>${sobra ? `<td>${reais(l.resta * 0.15)}</td>` : ''}</tr>`).join('') + '</table>';
+    ls.map(l => `<tr><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:${sobra ? 66 : 110}px">${esc(l.ticker)}</b></td><td><b>${num(l.qtd)}</b></td><td>${reais(l.preco)}</td><td class="dn">${ocN(-l.prejuizo)}</td>${sobra ? `<td>${ocN(l.resta * 0.15)}</td>` : ''}</tr>`).join('') + '</table>';
   $('oiPlano').innerHTML = !m.base ? '<div class="card">Não há imposto a pagar neste mês. Não é preciso vender nada.</div>' :
     !plano.length ? '<div class="card">Há imposto a pagar, mas nenhuma ação da carteira está em prejuízo agora (com cotação carregada e sem contar as compradas hoje). Não há como reduzir o imposto por este caminho.</div>' :
     `<div class="card" style="padding:10px 8px 6px"><b>Quanto vender</b>${tab(plano)}${resta > 0 ? '<p class="mut" style="margin:6px 0 0">O prejuízo dos ativos em aberto não chega para zerar o imposto, só para diminuir.</p>' : ''}</div>` +
@@ -1900,7 +1925,7 @@ let otimIRPedido = 0; // só a última consulta escreve na tela
 async function otimIRConsulta(mes) {
   const { m, plano, opcoes, resta } = otimIRDados(mes), n = ++otimIRPedido;
   $('oiIaBox').hidden = !plano.length;
-  if (!plano.length) return; // nada a otimizar: não gasta consulta
+  if (!plano.length || !mostrarValores) return; // nada a otimizar, ou olhinho fechado (o texto da IA traz os valores): não gasta consulta
   if (!db.geminiKey) { $('oiIa').textContent = 'Para a IA explicar a recomendação, cadastre a chave em Ajustes → Gemini (IA C/V). As contas acima já valem sem ela.'; return; }
   $('oiIa').textContent = 'Consultando a IA...';
   const itens = ls => ls.map(l => `- ${l.ticker}: vender ${l.qtd} a R$ ${reais(l.preco)}, prejuízo de R$ ${reais(l.prejuizo)}, IR que sobra R$ ${reais(l.resta * 0.15)}`).join('\n');
@@ -1939,7 +1964,7 @@ function renderResultados() {
   const linha = (nome, v, c = '') => `<div><span class="mut">${nome}</span><span class="${c}">${v}</span></div>`;
   const t = lista.reduce((s, p) => ({ compra: s.compra + p.custoVendido, venda: s.venda + p.vendido, lucro: s.lucro + p.lucro,
     ir: s.ir + (p.ir || 0), liq: s.liq + liq(p) }), { compra: 0, venda: 0, lucro: 0, ir: 0, liq: 0 });
-  const tP = t.compra ? t.lucro / t.compra : null, irTxt = p => p.ir == null ? 'retido' : reais(p.ir);
+  const tP = t.compra ? t.lucro / t.compra : null, irTxt = p => p.ir == null ? 'retido' : ocN(p.ir);
   // Ranking R$: só com Resumido marcado
   $('rRank').disabled = !$('rResumido').checked;
   if ($('rRank').disabled) $('rRank').checked = false;
@@ -1961,10 +1986,10 @@ function renderResultados() {
           <th>Lucro R$</th><th>Lucro %</th><th>IR R$</th><th>Líquido R$</th></tr>` +
       lista.map(p => `<tr><td><b style="white-space:nowrap" title="${esc(p.ticker)}">${logo(p.ticker)}<span class="tkN">${esc(p.ticker)}</span></b></td><td>${curta(p.inicio)}</td><td>${curta(p.fim)}</td>
         <td>${reais(p.custoVendido / p.qtdVendida)}</td><td>${ocN(p.custoVendido)}</td><td>${reais(p.vendido / p.qtdVendida)}</td><td>${ocN(p.vendido)}</td>
-        <td class="${cor(p.lucro)}">${reais(p.lucro)}</td><td class="${cor(p.pct)}">${pct(p.pct)}</td><td>${irTxt(p)}</td>
-        <td class="${cor(liq(p))}"><b>${reais(liq(p))}</b></td></tr>`).join('') +
-      `<tr class="soma"><th>Total</th><td></td><td></td><td></td><td></td><td></td><td></td><th class="${cor(t.lucro)}">${reais(t.lucro)}</th>
-        <th class="${cor(tP)}">${pct(tP)}</th><th>${reais(t.ir)}</th><th class="${cor(t.liq)}">${reais(t.liq)}</th></tr></table></div>`;
+        <td class="${cor(p.lucro)}">${ocN(p.lucro)}</td><td class="${cor(p.pct)}">${pct(p.pct)}</td><td>${irTxt(p)}</td>
+        <td class="${cor(liq(p))}"><b>${ocN(liq(p))}</b></td></tr>`).join('') +
+      `<tr class="soma"><th>Total</th><td></td><td></td><td></td><td></td><td></td><td></td><th class="${cor(t.lucro)}">${ocN(t.lucro)}</th>
+        <th class="${cor(tP)}">${pct(tP)}</th><th>${ocN(t.ir)}</th><th class="${cor(t.liq)}">${ocN(t.liq)}</th></tr></table></div>`;
     return;
   }
   // exportação: uma linha por ativo, cada informação do card vira uma coluna; linha Total no fim
@@ -1988,19 +2013,19 @@ function renderResultados() {
         ${linha('Preço médio de compra', brl(p.custoVendido / p.qtdVendida))}
         ${linha('Total de venda', ocR(p.vendido))}
         ${linha('Preço médio de venda', brl(p.vendido / p.qtdVendida))}
-        ${linha('Lucro / prejuízo', `<b>${brl(p.lucro)}</b>`, cor(p.lucro))}
+        ${linha('Lucro / prejuízo', `<b>${ocR(p.lucro)}</b>`, cor(p.lucro))}
         ${linha('Lucro / prejuízo %', pct(p.pct), cor(p.pct))}
-        ${linha('IR a pagar', p.ir == null ? 'retido na fonte' : brl(p.ir))}
-        ${linha('Lucro líquido', `<b>${brl(liq(p))}</b>`, cor(liq(p)))}
+        ${linha('IR a pagar', p.ir == null ? 'retido na fonte' : ocR(p.ir))}
+        ${linha('Lucro líquido', `<b>${ocR(liq(p))}</b>`, cor(liq(p)))}
       </div></div>`).join('') +
     `<div class="card total"><b>Total (${lista.length} ${lista.length === 1 ? 'ativo' : 'ativos'})</b>
       <div class="grid">
         ${linha('Total de compra', ocR(t.compra))}
         ${linha('Total de venda', ocR(t.venda))}
-        ${linha('Lucro / prejuízo', `<b>${brl(t.lucro)}</b>`, cor(t.lucro))}
+        ${linha('Lucro / prejuízo', `<b>${ocR(t.lucro)}</b>`, cor(t.lucro))}
         ${linha('Lucro / prejuízo %', pct(t.compra ? t.lucro / t.compra : null), cor(t.lucro))}
-        ${linha('IR a pagar', brl(t.ir))}
-        ${linha('Lucro líquido', `<b>${brl(t.liq)}</b>`, cor(t.liq))}
+        ${linha('IR a pagar', ocR(t.ir))}
+        ${linha('Lucro líquido', `<b>${ocR(t.liq)}</b>`, cor(t.liq))}
       </div></div>`;
 }
 

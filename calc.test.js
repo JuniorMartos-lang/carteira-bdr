@@ -297,5 +297,19 @@ assert.strictEqual(posicoes(opsCiclo, {}).find(p => p.ticker === 'SPCX34').qtd, 
     assert.strictEqual(k.otimizarIR(5000, at).resta, 5000 - 250 - 700); // não há prejuízo suficiente
     assert.deepStrictEqual(k.otimizarIR(0, at), { opcoes: [], plano: [], resta: 0 });
   }
+  // Mescla: proporcional ao prejuízo de cada um, chega na meta passando menos de uma ação; sem prejuízo bastante, vende tudo
+  {
+    const at = [{ ticker: 'X', qtd: 100, pm: 20, preco: 13 }, { ticker: 'Y', qtd: 10, pm: 50, preco: 25 }, { ticker: 'Z', qtd: 5, pm: 10, preco: 12 }];
+    const m = k.mesclarIR(475, at); // máximos: Y 250 + X 700 = 950 → metade de cada
+    assert.deepStrictEqual(m.plano.map(p => [p.ticker, p.qtd, p.prejuizo]), [['Y', 5, 125], ['X', 50, 350]]); assert.strictEqual(m.resta, 0);
+    for (const base of [1, 33.3, 600, 949.99, 950]) {
+      const r = k.mesclarIR(base, at), t = r.plano.reduce((s, p) => s + p.prejuizo, 0);
+      assert.ok(t >= base - 0.005 && t - base < 25 && r.resta === 0, base + ' ' + t);
+      assert.ok(r.plano.every(p => p.qtd <= at.find(a => a.ticker === p.ticker).qtd));
+    }
+    const f = k.mesclarIR(5000, at); assert.deepStrictEqual(f.plano.map(p => p.qtd), [10, 100]); assert.strictEqual(f.resta, 4050);
+    assert.deepStrictEqual(k.mesclarIR(100, [at[0]]).plano.map(p => p.qtd), [15]);
+    assert.deepStrictEqual(k.mesclarIR(100, []), { plano: [], resta: 100 });
+  }
   console.log('ok');
 })();

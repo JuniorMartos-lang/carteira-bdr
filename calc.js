@@ -183,16 +183,32 @@ function irMensal(vendas, ehFundo, mesAtual) {
 // Quantas ações vender dos ativos em prejuízo para zerar a base do IR. ativos: [{ticker, qtd (disponível), pm, preco}].
 // opcoes: cada ativo sozinho (até a quantidade que existe); plano: começa pelo maior prejuízo %, que exige vender menos
 // dinheiro, e completa com os seguintes; resta = base que ainda sobra com imposto.
+const emPrejuizo = ativos => ativos.filter(a => a.preco != null && a.preco < a.pm && a.qtd >= 1).sort((a, b) => a.preco / a.pm - b.preco / b.pm);
+// venda de um ativo que gera o prejuízo pedido em meta (até a quantidade que existe)
+function vendaPara(a, meta) {
+  const perda = a.pm - a.preco, qtd = Math.min(Math.floor(a.qtd), Math.ceil(meta / perda - 1e-9));
+  return { ticker: a.ticker, qtd, preco: a.preco, prejuizo: qtd * perda };
+}
 function otimizarIR(base, ativos) {
-  const vende = (a, falta) => {
-    const perda = a.pm - a.preco, qtd = Math.min(Math.floor(a.qtd), Math.ceil(falta / perda - 1e-9));
-    return { ticker: a.ticker, qtd, preco: a.preco, prejuizo: qtd * perda, resta: Math.max(0, falta - qtd * perda) };
-  };
-  const neg = ativos.filter(a => a.preco != null && a.preco < a.pm && a.qtd >= 1).sort((a, b) => a.preco / a.pm - b.preco / b.pm);
+  const vende = (a, falta) => { const v = vendaPara(a, falta); return { ...v, resta: Math.max(0, falta - v.prejuizo) }; };
+  const neg = emPrejuizo(ativos);
   let resta = base;
   const plano = [];
   if (base > 0) for (const a of neg) { if (resta < 0.005) break; const v = vende(a, resta); plano.push(v); resta = v.resta; }
   return { opcoes: base > 0 ? neg.map(a => vende(a, base)) : [], plano, resta };
+}
+// Mescla: divide a meta entre todos os ativos em prejuízo, na proporção do prejuízo que cada um tem; a sobra do
+// arredondamento de um (ações inteiras) diminui a parte dos seguintes, então passa da meta em menos de uma ação
+function mesclarIR(base, ativos) {
+  const neg = emPrejuizo(ativos), max = a => Math.floor(a.qtd) * (a.pm - a.preco);
+  let resta = base, soma = neg.reduce((s, a) => s + max(a), 0);
+  const plano = neg.map(a => {
+    const v = vendaPara(a, resta * Math.min(1, max(a) / soma));
+    if (soma <= resta) v.qtd = Math.floor(a.qtd), v.prejuizo = max(a); // não chega: vende tudo
+    resta = Math.max(0, resta - v.prejuizo); soma -= max(a);
+    return v;
+  });
+  return { plano, resta: resta < 0.005 ? 0 : resta };
 }
 // Aba Compar.: último encerramento de cada ativo (a venda que zerou a posição) e o preço médio das vendas desse dia.
 // Ativo zerado mais de uma vez aparece uma vez só, com o último encerramento (mesmo que hoje esteja recomprado).
@@ -591,5 +607,5 @@ function pdfDeDesenho(paginas) {
 if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
   protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio,
   chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido,
-  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua, juntaFechamentos, tabelaLucro, lucroMensal, irMensal, otimizarIR,
+  alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua, juntaFechamentos, tabelaLucro, lucroMensal, irMensal, otimizarIR, mesclarIR,
   A4, A4P, largTexto, quebrarTexto, pdfDeDesenho, paginasTabela, paginaGrafico, relatorioTabela, relatorioGrafico, PALETA_PDF };
