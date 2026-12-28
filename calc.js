@@ -34,19 +34,6 @@ function posicoes(ops, precos) {
   });
 }
 
-// Aba Resultados: cada posição encerrada (da compra que a abriu até a venda que a zerou), com os mesmos campos de
-// posicoes(). Um ativo vendido por completo e comprado de novo continua com a posição antiga aqui; a nova (aberta) não
-// entra. Não muda a carteira: posicoes() segue igual para as posições abertas.
-function ciclosEncerrados(ops) {
-  const atual = {}, fechados = [];
-  [...ops].sort((a, b) => a.data.localeCompare(b.data)).forEach(o => {
-    const c = atual[o.ticker] ||= { ops: [], q: 0 };
-    c.ops.push(o); c.q += o.tipo === 'C' ? o.qtd : -o.qtd;
-    if (c.q === 0) { fechados.push(posicoes(c.ops, {})[0]); delete atual[o.ticker]; }
-  });
-  return fechados;
-}
-
 // IR sobre o lucro de um ativo encerrado: BDR/ação 15% (BDR não tem a isenção de R$ 20 mil); prejuízo não paga.
 // Fundo: null = IR retido na fonte pelo próprio fundo.
 // shortcut: não compensa prejuízos de outros meses nem day trade (20%); para isso, apurar por mês num ledger de IR.
@@ -59,10 +46,59 @@ function realizados(ops) {
     const p = pos[o.ticker] ||= { qtd: 0, inv: 0 };
     if (o.tipo === 'C') { p.qtd += o.qtd; p.inv += o.qtd * o.preco; return; }
     const pm = p.inv / p.qtd;
-    eventos.push({ data: o.data, ticker: o.ticker, realizado: (o.preco - pm) * o.qtd, custo: pm * o.qtd });
+    eventos.push({ data: o.data, ticker: o.ticker, realizado: (o.preco - pm) * o.qtd, custo: pm * o.qtd, qtd: o.qtd, vendido: o.preco * o.qtd });
     p.inv -= pm * o.qtd; p.qtd -= o.qtd; if (p.qtd === 0) p.inv = 0;
   });
   return eventos;
+}
+
+// Vendas (lista de realizados) com data depois de 'de' e até 'ate', somadas por ativo: {TICKER: {qtd, vendido, custo}}
+function vendasEntre(vendas, de, ate = '9999') {
+  const r = {};
+  for (const e of vendas) if (e.data > de && e.data <= ate) {
+    const x = r[e.ticker] ||= { qtd: 0, vendido: 0, custo: 0 };
+    x.qtd += e.qtd; x.vendido += e.vendido; x.custo += e.custo;
+  }
+  return r;
+}
+
+// Aba Resultados: tudo o que já foi vendido, uma linha por posição e mês da venda, inclusive a venda parcial (parcial: a
+// posição continuou aberta depois dela). Vai pelo mês de cada venda: vender o resto depois não muda um mês já fechado.
+function vendasPorMes(ops) {
+  const ciclo = {}, lotes = [];
+  [...ops].sort((a, b) => a.data.localeCompare(b.data)).forEach(o => {
+    const c = ciclo[o.ticker] ||= { inicio: o.data, q: 0, inv: 0 };
+    c.classe = o.classe || c.classe;
+    if (o.tipo === 'C') { c.q += o.qtd; c.inv += o.qtd * o.preco; return; }
+    if (c.lote?.fim.slice(0, 7) !== o.data.slice(0, 7))
+      lotes.push(c.lote = { ticker: o.ticker, inicio: c.inicio, parcial: true, qtdVendida: 0, vendido: 0, custoVendido: 0 });
+    const custo = c.inv / c.q * o.qtd, l = c.lote;
+    l.fim = o.data; l.classe = c.classe; l.qtdVendida += o.qtd; l.vendido += o.qtd * o.preco; l.custoVendido += custo;
+    c.q -= o.qtd; c.inv -= custo;
+    if (c.q === 0) { l.parcial = false; delete ciclo[o.ticker]; }
+  });
+  return lotes.map(l => { const lucro = l.vendido - l.custoVendido; return { ...l, lucro, pct: lucro / l.custoVendido }; });
+}
+
+// Registro do dia gravado antes de uma compra ou venda lançada no mesmo dia: guarda a quantidade antiga (a venda parcial
+// contaria duas vezes). Devolve o histórico com esses registros refeitos no preço que eles tinham; não grava nada.
+function historicoCerto(historico, ops) {
+  return historico.map(s => {
+    const doDia = [...new Set(ops.filter(o => o.data === s.data).map(o => o.ticker))].filter(t => s.v[t]);
+    if (!doDia.length) return s;
+    const v = { ...s.v };
+    for (const t of doDia) {
+      const ate = ops.filter(o => o.ticker === t && o.data <= s.data).sort((a, b) => a.data.localeCompare(b.data));
+      const estado = n => posicoes(ate.slice(0, n), {})[0], fim = estado(ate.length);
+      if (fim.qtd === 0) { v[t] = [fim.custoVendido + fim.realizado, fim.custoVendido]; continue; } // como em registrarDia
+      if (Math.abs(fim.investido - v[t][1]) < 0.01) continue;
+      for (let n = ate.length - 1; n > 0 && ate[n].data === s.data; n--) { // a quantidade que valia quando foi gravado
+        const p = estado(n);
+        if (p.qtd > 0 && Math.abs(p.investido - v[t][1]) < 0.01) { v[t] = [v[t][0] / p.qtd * fim.qtd, fim.investido]; break; }
+      }
+    }
+    return { ...s, v };
+  });
 }
 
 // Quantidade em carteira de um ticker numa data (para validar vendas)
@@ -77,6 +113,7 @@ function qtdEm(ops, ticker, data) {
 // ops (opcional): com vendas parciais, o lucro acumulado de um ativo ainda em carteira soma o que já foi realizado
 // nessas vendas (o registro do dia só guarda a parte que sobrou); sem isso a venda parcial pareceria prejuízo.
 // Ativo zerado não precisa: o registro dele já guarda o resultado total das vendas.
+// % do mês: sobre o investido no fim do mês + o custo do que foi vendido no mês (senão a venda parcial aumentaria o %).
 function mensal(historico, ops = []) {
   const h = [...historico].sort((a, b) => a.data.localeCompare(b.data));
   const fimDoMes = {}; // mês -> {ticker: [valor, investido, data do registro]}
@@ -90,10 +127,12 @@ function mensal(historico, ops = []) {
     let lucro = 0, investido = 0;
     Object.entries(fimDoMes[m]).forEach(([t, [valor, inv, d]]) => {
       const l = valor - inv + realizadoAte(t, d);
-      linhas[t] = { lucro: l - (acum[t] || 0), pct: (l - (acum[t] || 0)) / inv, inv };
+      const custo = vendas.filter(e => e.ticker === t && e.data <= d && e.data.slice(0, 7) === m).reduce((a, e) => a + e.custo, 0);
+      const base = qtdEm(ops, t, d) > 0 ? inv + custo : custo || inv;
+      linhas[t] = { lucro: l - (acum[t] || 0), pct: (l - (acum[t] || 0)) / base, inv: base };
       acum[t] = l;
       lucro += linhas[t].lucro;
-      investido += inv;
+      investido += base;
     });
     return { mes: m, linhas, lucro, pct: lucro / investido };
   });
@@ -132,8 +171,8 @@ function inicioCiclo(ops) {
   return Object.fromEntries(Object.entries(ini).filter(([t]) => q[t] > 0));
 }
 
-// Gráfico de barras de Resultados: lucro somado por ativo, das posições encerradas com venda final nos meses (aaaa-mm;
-// vazio = sem limite). Ativo encerrado mais de uma vez no período soma; do maior para o menor.
+// Gráfico de barras de Resultados: lucro somado por ativo, das vendas (vendasPorMes) feitas nos meses (aaaa-mm;
+// vazio = sem limite). Ativo vendido mais de uma vez no período soma; do maior para o menor.
 function lucroPorAtivo(ciclos, ini, fim) {
   const soma = {};
   for (const p of ciclos) {
@@ -144,18 +183,18 @@ function lucroPorAtivo(ciclos, ini, fim) {
 }
 
 // Resultados → tabela de lucro por ativo: primeiro as posições em aberto (lucro de agora sobre o investido), depois os
-// encerrados somados por ativo (todas as posições encerradas: lucro sobre o custo das ações vendidas); cada grupo do maior
+// vendidos somados por ativo (vendasPorMes: lucro sobre o custo das ações vendidas; parcial = só vendas parciais); cada grupo do maior
 // lucro em R$ para o menor. soAbertos: só as abertas. Total: R$ somados; % = lucro total ÷ base total (não a soma dos %).
 function tabelaLucro(ciclos, abertas, soAbertos) {
   const ab = abertas.filter(p => p.lucro != null).map(p => ({ ticker: p.ticker, aberto: true, lucro: p.lucro, base: p.investido }))
     .sort((a, b) => b.lucro - a.lucro);
   const enc = {};
-  if (!soAbertos) for (const c of ciclos) { const e = enc[c.ticker] ||= { ticker: c.ticker, aberto: false, lucro: 0, base: 0 }; e.lucro += c.lucro; e.base += c.custoVendido; }
+  if (!soAbertos) for (const c of ciclos) { const e = enc[c.ticker] ||= { ticker: c.ticker, aberto: false, parcial: true, lucro: 0, base: 0 }; e.parcial &&= !!c.parcial; e.lucro += c.lucro; e.base += c.custoVendido; }
   const linhas = [...ab, ...Object.values(enc).sort((a, b) => b.lucro - a.lucro)].map(l => ({ ...l, pct: l.base ? l.lucro / l.base : null }));
   const lucro = linhas.reduce((x, l) => x + l.lucro, 0), base = linhas.reduce((x, l) => x + l.base, 0);
   return { linhas, total: { lucro, base, pct: base ? lucro / base : null } };
 }
-// Resultados → Lucro Mensal: posições encerradas agrupadas pelo mês da venda final, do mais recente para o mais antigo;
+// Resultados → Lucro Mensal: vendas (vendasPorMes, inclusive parciais) agrupadas pelo mês, do mais recente para o mais antigo;
 // cada mês é uma tabelaLucro (ativos somados e total)
 function lucroMensal(ciclos) {
   const meses = {};
@@ -210,17 +249,17 @@ function mesclarIR(base, ativos) {
   });
   return { plano, resta: resta < 0.005 ? 0 : resta };
 }
-// Aba Compar.: último encerramento de cada ativo (a venda que zerou a posição) e o preço médio das vendas desse dia.
-// Ativo zerado mais de uma vez aparece uma vez só, com o último encerramento (mesmo que hoje esteja recomprado).
-// Devolve [{ticker, data, preco}] do encerramento mais antigo para o mais recente.
+// Aba Compar.: última venda de cada ativo e o preço médio das vendas desse dia. parcial: a posição continuou aberta.
+// Ativo vendido mais de uma vez aparece uma vez só, com a última venda (mesmo que hoje esteja recomprado).
+// Devolve [{ticker, data, preco, parcial}] da venda mais antigo para o mais recente.
 function encerramentos(ops) {
   const qtd = {}, ult = {};
   [...ops].sort((a, b) => a.data.localeCompare(b.data)).forEach(o => {
     qtd[o.ticker] = (qtd[o.ticker] || 0) + (o.tipo === 'C' ? o.qtd : -o.qtd);
-    if (o.tipo !== 'V' || qtd[o.ticker] !== 0) return;
+    if (o.tipo !== 'V') return;
     const vendas = ops.filter(v => v.ticker === o.ticker && v.tipo === 'V' && v.data === o.data);
     const q = vendas.reduce((s, v) => s + v.qtd, 0);
-    ult[o.ticker] = { ticker: o.ticker, data: o.data, preco: vendas.reduce((s, v) => s + v.qtd * v.preco, 0) / q };
+    ult[o.ticker] = { ticker: o.ticker, data: o.data, preco: vendas.reduce((s, v) => s + v.qtd * v.preco, 0) / q, parcial: qtd[o.ticker] > 0 };
   });
   return Object.values(ult).sort((a, b) => a.data.localeCompare(b.data) || a.ticker.localeCompare(b.ticker));
 }
@@ -229,11 +268,11 @@ function encerramentos(ops) {
 // registro anterior, mas só se ele estava em carteira nesse registro (vivoAntes); ativo comprado depois (ou recomprado
 // depois de zerado) conta o lucro desde a compra. Ativo sem registro agora (vendido antes) não entra.
 // atual/anterior: {TICKER: [valor, investido]}. base = valor anterior + dinheiro novo aplicado (% = r / base).
-// shortcut: na venda parcial no dia, o lucro realizado dessa venda não entra no resultado do dia.
-// vendidoNoDia(t): o ativo foi vendido por completo no dia; o valor da venda (v) volta para o caixa e paga as compras do
+// Venda (total ou parcial) no dia: quem chama soma o que foi vendido em atual ([valor + vendido, investido + custo]).
+// vendidoNoDia(t): valor vendido do ativo no dia; esse dinheiro volta para o caixa e paga as compras do
 // mesmo dia, então não conta duas vezes na base (vendeu A e B e comprou C com o dinheiro: base = A + B de ontem, não + C).
 // base = valores de ontem + max(0, dinheiro novo − dinheiro liberado pelas vendas). Devolve as partes para somar linhas.
-function resultadoDia(atual, anterior, vivoAntes, vendidoNoDia = () => false) {
+function resultadoDia(atual, anterior, vivoAntes, vendidoNoDia = () => 0) {
   let r = 0, antes = 0, novo = 0, liberado = 0;
   const ts = Object.keys(atual);
   for (const t of ts) {
@@ -241,7 +280,7 @@ function resultadoDia(atual, anterior, vivoAntes, vendidoNoDia = () => false) {
     r += v - inv - (a ? a[0] - a[1] : 0);
     antes += a ? a[0] : 0;
     novo += a ? Math.max(0, inv - a[1]) : inv;
-    if (vendidoNoDia(t)) liberado += v;
+    liberado += vendidoNoDia(t);
   }
   return ts.length ? somaDias([{ r, antes, novo, liberado }]) : null;
 }
@@ -604,7 +643,7 @@ function pdfDeDesenho(paginas) {
 }
 
 
-if (typeof module !== 'undefined') module.exports = { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo,
+if (typeof module !== 'undefined') module.exports = { posicoes, vendasEntre, vendasPorMes, historicoCerto, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, lucroPorAtivo,
   protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio,
   chaveSync, novoSal, cifrarComChave, decifrarComChave, canonico, assinatura, compararDados, ehClienteGoogle, googleValido, backupValido,
   alvoBdr, rankIA, jsonDaIA, ehBdr, dataUS, mesmaEmpresa, candidatosEua, juntaFechamentos, tabelaLucro, lucroMensal, irMensal, otimizarIR, mesclarIR,

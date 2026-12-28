@@ -1,6 +1,6 @@
 // Rodar com: node calc.test.js
 const assert = require('assert');
-const { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, ciclosEncerrados, lucroPorAtivo, protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio } = require('./calc.js');
+const { posicoes, qtdEm, irDe, realizados, mensal, pregaoDe, tendencia, variacoes, mesesFechados, horarioAuto, resultadoDia, somaDias, encerramentos, inicioCiclo, vendasEntre, vendasPorMes, historicoCerto, lucroPorAtivo, protegerSenha, confereSenha, gerarCodigo, limpaCodigo, hashSenha, cifrar, decifrar, b64, aleatorio } = require('./calc.js');
 const perto = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 
 // Dois lotes do mesmo ticker viram uma posição com preço médio (caso SPCX34 + Aporte)
@@ -132,7 +132,7 @@ assert.strictEqual(resultadoDia({}, { A: [1, 1] }, () => true), null);
 // caso real de 02/12/2026: vendeu NFLX34 e CATP34 e comprou ANTH34 com o dinheiro; a base não conta o dinheiro duas vezes
 {
   const at = { NFLX34: [9959.04, 10003.5], CATP34: [8123.31, 9973.86], ANTH34: [18448.08, 18099.69] };
-  const an = { NFLX34: [10077.6, 10003.5], CATP34: [8034.78, 9973.86] }, vend = t => t !== 'ANTH34';
+  const an = { NFLX34: [10077.6, 10003.5], CATP34: [8034.78, 9973.86] }, vend = t => t !== 'ANTH34' ? at[t][0] : 0;
   const tot = resultadoDia(at, an, t => t in an, vend);
   perto(tot.r, -118.56 + 88.53 + 348.39); perto(tot.base, 10077.6 + 8034.78 + (18099.69 - 9959.04 - 8123.31)); perto(tot.p, 318.36 / 18129.72);
   // linha a linha (Resumo) e somadas com somaDias: o mesmo total
@@ -140,18 +140,18 @@ assert.strictEqual(resultadoDia({}, { A: [1, 1] }, () => true), null);
   perto(linhas[0].p, -118.56 / 10077.6); perto(linhas[2].p, 348.39 / 18099.69);
   const s = somaDias(linhas); perto(s.r, tot.r); perto(s.base, tot.base);
   // vendeu mais do que comprou: o que sobra vai para o caixa, a base fica nos valores de ontem
-  perto(resultadoDia({ A: [100, 90], B: [50, 50] }, { A: [95, 90] }, t => t === 'A', t => t === 'A').base, 95);
+  perto(resultadoDia({ A: [100, 90], B: [50, 50] }, { A: [95, 90] }, t => t === 'A', t => t === 'A' ? 100 : 0).base, 95);
 }
 
 // Encerramentos: DISB34 zerado em 06/10 e recomprado depois continua listado (06/10); X zerado duas vezes → só a última,
-// com o preço médio das duas vendas do dia; Y com venda parcial (não zerou) fica de fora
+// com o preço médio das duas vendas do dia; Y com venda parcial (não zerou) entra marcado
 const enc = encerramentos([...ops, { data: '2026-10-27', ticker: 'DISB34', tipo: 'C', qtd: 10, preco: 39 },
   { data: '2026-01-01', ticker: 'X', tipo: 'C', qtd: 10, preco: 5 }, { data: '2026-02-01', ticker: 'X', tipo: 'V', qtd: 10, preco: 6 },
   { data: '2026-03-01', ticker: 'X', tipo: 'C', qtd: 10, preco: 7 }, { data: '2026-04-01', ticker: 'X', tipo: 'V', qtd: 4, preco: 8 },
   { data: '2026-04-01', ticker: 'X', tipo: 'V', qtd: 6, preco: 10 },
   { data: '2026-01-01', ticker: 'Y', tipo: 'C', qtd: 10, preco: 5 }, { data: '2026-02-01', ticker: 'Y', tipo: 'V', qtd: 4, preco: 6 }]);
-assert.deepStrictEqual(enc.map(e => [e.ticker, e.data]), [['X', '2026-04-01'], ['DISB34', '2026-10-06']]);
-perto(enc[0].preco, (4 * 8 + 6 * 10) / 10); perto(enc[1].preco, 34.412);
+assert.deepStrictEqual(enc.map(e => [e.ticker, e.data, e.parcial]), [['Y', '2026-02-01', true], ['X', '2026-04-01', false], ['DISB34', '2026-10-06', false]]);
+perto(enc[1].preco, (4 * 8 + 6 * 10) / 10); perto(enc[2].preco, 34.412);
 
 // Início da posição aberta: DISB34 zerado em 06/10 e recomprado em 27/10 → 27/10; SPCX34 nunca zerou → 1ª compra;
 // encerrado (sem posição aberta) fica de fora
@@ -163,9 +163,29 @@ assert.deepStrictEqual(inicioCiclo(ops), { SPCX34: '2026-08-05' });
 // nova, aberta, não; DISB34 encerrado aparece igual a posicoes()
 const opsCiclo = [...ops, { data: '2026-10-26', ticker: 'SPCX34', tipo: 'V', qtd: 200, preco: 60 },
   { data: '2026-10-28', ticker: 'SPCX34', tipo: 'C', qtd: 50, preco: 51 }];
-const cic = ciclosEncerrados(opsCiclo);
+const cic = vendasPorMes(opsCiclo);
 assert.deepStrictEqual(cic.map(p => [p.ticker, p.inicio, p.fim]), [['DISB34', '2026-08-06', '2026-10-06'], ['SPCX34', '2026-08-05', '2026-10-26']]);
-perto(cic[1].lucro, 200 * 60 - 10000); perto(cic[1].custoVendido, 10000); assert.ok(cic[1].encerrado);
+perto(cic[1].lucro, 200 * 60 - 10000); perto(cic[1].custoVendido, 10000); assert.ok(!cic[1].parcial);
+// venda parcial (caso real de 28/12/2026: vendeu 632 de 846 NVDC34, com prejuízo)
+{
+  const c = (data, tipo, qtd, preco) => ({ data, ticker: 'NVDC34', tipo, qtd, preco });
+  const ops = [c('2026-10-27', 'C', 412, 24.27), c('2026-10-30', 'C', 434, 23.05), c('2026-12-28', 'V', 632, 16.51)];
+  const pm = 20002.94 / 846, prej = 632 * (16.51 - pm), [l, outra] = vendasPorMes(ops);
+  assert.ok(l.parcial && !outra); assert.strictEqual(l.qtdVendida, 632); perto(l.lucro, prej);
+  // vender o resto em janeiro cria outra linha; dezembro não muda
+  const jan = vendasPorMes([...ops, c('2027-01-05', 'V', 214, 20)]);
+  assert.deepStrictEqual(jan.map(x => [x.fim, x.parcial]), [['2026-12-28', true], ['2027-01-05', false]]); perto(jan[0].lucro, prej);
+  perto(vendasEntre(realizados(ops), '2026-12-23').NVDC34.vendido, 632 * 16.51);
+  assert.deepStrictEqual(vendasEntre(realizados(ops), '2026-12-28'), {});
+  // registro do dia gravado antes da venda (846 ações): refeito para 214, sem mexer no original; o já certo não muda
+  const nov = { data: '2026-11-30', v: { NVDC34: [846 * 17.61, 20002.94] } }, dez = { data: '2026-12-28', v: { NVDC34: [846 * 16.42, 20002.94] } };
+  const h = historicoCerto([nov, dez], ops);
+  perto(h[1].v.NVDC34[0], 214 * 16.42); perto(h[1].v.NVDC34[1], 214 * pm); perto(dez.v.NVDC34[1], 20002.94);
+  assert.deepStrictEqual(historicoCerto(h, ops), h);
+  // Mensal: prejuízo do mês contado uma vez, sobre tudo o que estava investido
+  const m = mensal(h, ops)[1].linhas.NVDC34, certo = prej + 214 * (16.42 - pm) - 846 * (17.61 - pm);
+  perto(m.lucro, certo); perto(m.pct, certo / 20002.94);
+}
 perto(cic[0].lucro, disb.lucro);
 assert.strictEqual(posicoes(opsCiclo, {}).find(p => p.ticker === 'SPCX34').qtd, 50); // carteira: só a posição nova
 

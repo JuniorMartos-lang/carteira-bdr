@@ -499,7 +499,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
   <section id="tab-resumo">
     <div class="card" style="padding:6px 8px; overflow-x:auto"><label class="check" style="margin:2px 0 6px"><input type="checkbox" id="rsAcoes"> Somente Ações</label><table id="tResumo"></table></div>
     <button class="sec exp" data-exp="resumo">Exportar para Excel</button>
-    <p class="mut">Hoje % e Hoje R$: quanto a sua posição em cada ativo subiu ou caiu desde o pregão anterior. Ativo vendido por completo hoje fica no fim da tabela, marcado "vendida hoje", só neste dia: o Hoje conta o que ele rendeu até a venda e o Lucro do Total soma o lucro da venda (por isso, nesse dia, o Total fica diferente do Lucro da carteira no topo, que só tem as posições abertas).</p>
+    <p class="mut">Hoje % e Hoje R$: quanto a sua posição em cada ativo subiu ou caiu desde o pregão anterior. O que foi vendido hoje fica no fim da tabela, só neste dia, marcado "vendida hoje" (tudo) ou "parcial hoje" (o resto continua na lista): o Hoje conta o que rendeu até a venda e o Lucro do Total soma o lucro da venda (por isso, nesse dia, o Total fica diferente do Lucro da carteira no topo, que só tem as posições abertas).</p>
     <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>EUA fora do horário</span> <button type="button" class="info" aria-expanded="false" aria-controls="extInfo" aria-label="Como funciona o quadro EUA fora do horário">i</button></h2>
     <div id="extInfo" class="ajuda" hidden>
       <ul>
@@ -706,7 +706,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
         <button type="button" class="info" style="margin-top:10px" aria-expanded="false" aria-controls="mResInfo" aria-label="O que são Resumido e Ativos Abertos">i</button></div>
       <div id="mResInfo" class="ajuda" hidden>
         <b>Resumido</b>: a tabela mostra só <b>Mês, Total % e Lucro R$</b>, sem as colunas de cada ativo. Os totais continuam somando só os ativos escolhidos no filtro.<br>
-        <b>Ativos Abertos</b>: mostra só os ativos que você tem hoje na carteira (posição aberta), tanto na tabela completa quanto no Resumido; os totais e a linha Soma passam a considerar só esses ativos, e a caixa Ativos lista só eles. Um ativo vendido por completo e comprado de novo conta só a partir da nova compra: os meses e o resultado da posição antiga ficam de fora.<br>
+        <b>Ativos Abertos</b>: mostra só os ativos que você tem hoje na carteira (posição aberta), tanto na tabela completa quanto no Resumido; os totais e a linha Soma passam a considerar só esses ativos, e a caixa Ativos lista só eles. Um ativo vendido por completo e comprado de novo conta só a partir da nova compra: os meses e o resultado da posição antiga ficam de fora. Se você vendeu só uma parte, o lucro ou prejuízo dessa venda entra no mês dela.<br>
         O "Exportar para Excel" segue o que está na tela.
       </div>
     </div>
@@ -840,7 +840,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
           <li><b>Unit. enc.</b>: preço unitário da venda nesse dia (média, se houve mais de uma venda no dia).</li>
           <li><b>Atual</b>: cotação de agora.</li>
           <li><b>Dif. R$</b> e <b>Dif. %</b>: quanto o preço mudou depois que você vendeu (verde ▲: subiu; vermelho ▼: caiu).</li>
-          <li>Ativo encerrado mais de uma vez aparece só com o último encerramento.</li>
+          <li>Ativo vendido mais de uma vez aparece só com a última venda. <b>parcial</b>: foi vendida só uma parte e o resto continua na carteira.</li>
           <li>O botão <b>Exportar para Excel</b> (abaixo da tabela) leva o que está na tela, com os filtros.</li>
         </ul>
         <b>Filtros</b>
@@ -875,7 +875,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
           <li>Só funciona com <b>Resumido</b> marcado. Sem ele, a caixa fica apagada e, ao desmarcar o Resumido, ela desmarca junto.</li>
           <li>Marcado, a lista fica em ordem de <b>lucro da venda em reais</b>, do maior para o menor: a coluna <b>Lucro R$</b>, antes do IR. Prejuízos ficam no fim.</li>
           <li>Desmarcado, volta à ordem normal: da venda mais recente para a mais antiga.</li>
-          <li>Entram só as posições que passam nos filtros de ativos e de meses. Ativo vendido mais de uma vez aparece uma vez por posição encerrada.</li>
+          <li>Entram só as posições que passam nos filtros de ativos e de meses. Ativo vendido mais de uma vez aparece uma vez por posição e por mês de venda. <b>parcial</b>: foi vendida só uma parte; o lucro é só dela.</li>
           <li>A linha Total não muda, e o "Exportar para Excel" segue a mesma ordem da tela.</li>
         </ul>
       </div>
@@ -883,7 +883,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
     </div>
     <div id="rLista"></div>
     <button class="sec exp" data-exp="resultados">Exportar para Excel</button>
-    <p class="mut">Só ativos encerrados (vendidos por completo). O filtro de meses usa a data da venda final. IR: 15% sobre o lucro de BDR/ação (BDR não tem a isenção de R$ 20 mil); prejuízo não paga; fundos já têm o IR retido na fonte. Não compensa prejuízos de outros meses. Confirme com seu contador.</p>
+    <p class="mut">Tudo o que já foi vendido, inclusive a venda de uma parte (<b>parcial</b>); o que continua na carteira não entra. O filtro de meses usa a data da venda. IR: 15% sobre o lucro de BDR/ação (BDR não tem a isenção de R$ 20 mil); prejuízo não paga; fundos já têm o IR retido na fonte. Não compensa prejuízos de outros meses. Confirme com seu contador.</p>
     <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Lucro por ativo</span></h2>
     <div class="card">
       <label>Ativos</label>
@@ -895,24 +895,24 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <label class="check"><input type="checkbox" id="bAcoes"> Somente Ações</label>
     </div>
     <div class="card">
-      <b id="bTitulo">Lucro por ativo encerrado (R$)</b>
+      <b id="bTitulo">Lucro das vendas por ativo (R$)</b>
       <div id="bGrafico"></div>
     </div>
     <button class="sec exp" data-exp="lucroAtivo">Exportar</button>
-    <p class="mut">Soma o lucro de todas as posições encerradas de cada ativo com venda final nos meses escolhidos, antes do IR, do maior para o menor. Quando os ativos não cabem na tela, use a barra abaixo do gráfico ou arraste o gráfico para o lado.</p>
+    <p class="mut">Soma o lucro de todas as vendas de cada ativo nos meses escolhidos, inclusive as parciais, antes do IR, do maior para o menor. Quando os ativos não cabem na tela, use a barra abaixo do gráfico ou arraste o gráfico para o lado.</p>
     <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Lucro de cada ativo</span></h2>
     <div class="card">
       <label for="tlFiltro">Mostrar</label>
-      <select id="tlFiltro"><option value="">Abertos e encerrados</option><option value="abertos">Somente ativos em aberto</option></select>
+      <select id="tlFiltro"><option value="">Abertos e vendidos</option><option value="abertos">Somente ativos em aberto</option></select>
     </div>
     <div class="card" style="padding:6px 8px"><table class="compacto" id="tLucro" style="width:100%"></table></div>
     <button class="sec exp" data-exp="lucroTabela">Exportar</button>
-    <p class="mut">Primeiro os ativos <b class="tagAberto">em aberto</b> (lucro de agora sobre o valor investido), depois os encerrados, cada ativo uma vez só: quando foi comprado e vendido mais de uma vez, os lucros das posições encerradas são somados (o % é sobre o custo das ações vendidas). Cada grupo vai do maior para o menor lucro em R$. Total: R$ somados; o % do Total é o lucro total sobre todo o valor investido (não a soma dos %). Lucro antes do IR.</p>
+    <p class="mut">Primeiro os ativos <b class="tagAberto">em aberto</b> (lucro de agora sobre o valor investido), depois os vendidos, cada ativo uma vez só: quando foi vendido mais de uma vez, os lucros das vendas são somados. Ativo vendido só em parte aparece nos dois grupos: em aberto (o que ficou) e com a etiqueta parcial (o que foi vendido) (o % é sobre o custo das ações vendidas). Cada grupo vai do maior para o menor lucro em R$. Total: R$ somados; o % do Total é o lucro total sobre todo o valor investido (não a soma dos %). Lucro antes do IR.</p>
 
     <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Lucro Mensal</span></h2>
     <div class="card" style="padding:6px 8px"><table class="compacto" id="tLucroMes" style="width:100%"></table></div>
     <button class="sec exp" data-exp="lucroMensal">Exportar</button>
-    <p class="mut">Toque no mês para ver os ativos dele. Só os ativos encerrados, no mês da venda final. O % é o lucro do mês sobre o custo das ações vendidas; no Total, o lucro de todos os meses sobre todo o custo (não a soma dos %). Lucro antes do IR.</p>
+    <p class="mut">Toque no mês para ver os ativos dele. Tudo o que foi vendido no mês, inclusive as vendas parciais. O % é o lucro do mês sobre o custo das ações vendidas; no Total, o lucro de todos os meses sobre todo o custo (não a soma dos %). Lucro antes do IR.</p>
 
     <h2 class="tit"><svg class="icoTit" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 14.5l5-6"/><circle cx="9.7" cy="9.3" r=".8"/><circle cx="14.3" cy="13.7" r=".8"/></svg><span>Otimizador Imposto Renda</span> <button type="button" class="info" aria-expanded="false" aria-controls="irInfo" aria-label="Como funciona o Otimizador Imposto Renda">i</button></h2>
     <div id="irInfo" class="ajuda" hidden>
@@ -948,7 +948,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
   <section id="tab-mesLucro" hidden>
     <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="mlTitulo"></span></b></div>
     <div class="card" style="padding:6px 8px"><table class="compacto" id="mlAtivos" style="width:100%"></table></div>
-    <p class="mut">Ativos encerrados neste mês, do maior para o menor lucro em R$. Lucro antes do IR.</p>
+    <p class="mut">Ativos vendidos neste mês (parcial: só uma parte), do maior para o menor lucro em R$. Lucro antes do IR.</p>
   </section>
 
   <section id="tab-dash" hidden>
@@ -1032,7 +1032,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <button type="button" class="ajItem" data-aj="notas"><span class="ajNomeI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Anotações</span><span aria-hidden="true">›</span></button>
     </div>
     <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.43.0 · 23/12/2026</p>
+    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.43.1 · 28/12/2026</p>
     </div>
     <div class="ajTela" id="aj-alerta" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerta Volatilidade Cabeçalho</span></b></div>
@@ -1414,7 +1414,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
 </nav>
 
 <!-- ?v= igual à versão do app: o celular busca o calc.js novo junto com a tela nova (sem misturar com o do cache) -->
-<script src="calc.js?v=1.43.0"></script>
+<script src="calc.js?v=1.43.1"></script>
 <script>
 const KEY = 'carteira-bdr';
 const vazio = { ops: [], historico: [], precos: {}, variacao: {}, nomes: {}, indices: {}, token: '', atualizado: null,
@@ -1586,18 +1586,24 @@ function render() {
   // último registro de cada ativo antes do pregão atual (e a data dele), para o resultado do dia da sua posição;
   // se o ativo não estava em carteira nesse registro (comprado hoje, ou recomprado depois de zerado), conta desde a compra
   const ant = {};
-  [...db.historico].sort((a, b) => a.data.localeCompare(b.data))
+  historico().sort((a, b) => a.data.localeCompare(b.data))
     .forEach(s => { if (s.data < dataPregao()) for (const [t, x] of Object.entries(s.v)) ant[t] = [x, s.data]; });
+  // vendeu depois desse registro: o valor de ontem é dividido, pela quantidade, entre a parte vendida e a que ficou
+  const vendas = realizados(db.ops), ciclo = inicioCiclo(db.ops);
   const doDia = p => { if (p.valor == null) return {};
-    const [a, d] = ant[p.ticker] || [];
-    return resultadoDia({ [p.ticker]: [p.valor, p.investido] }, a ? { [p.ticker]: a } : {}, t => qtdEm(db.ops, t, d) > 0, () => !!p.vendidaHoje); };
+    const [a, d] = ant[p.ticker] || [], q = d ? vendasEntre(vendas, d)[p.ticker]?.qtd || 0 : 0;
+    const ficou = ciclo[p.ticker] && ciclo[p.ticker] <= d ? posicaoDe[p.ticker] : 0; // zerou e recomprou: nada de ontem ficou
+    const f = !q ? 1 : (p.vendidaHoje ? p.qtdVendida : ficou) / (q + ficou);
+    return resultadoDia({ [p.ticker]: [p.valor, p.investido] }, a && f ? { [p.ticker]: [a[0] * f, a[1] * f] } : {}, t => qtdEm(db.ops, t, d) > 0, () => p.vendidaHoje ? p.valor : 0); };
+  const posicaoDe = Object.fromEntries(ps.map(p => [p.ticker, p.qtd])), classeDe = Object.fromEntries(ps.map(p => [p.ticker, p.classe]));
   // Total: R$ somados; % sobre a carteira de ontem + dinheiro novo, sem contar duas vezes o dinheiro de venda reaplicado
   const totDia = l => { const c = l.filter(p => p.d.r != null); return c.length ? somaDias(c.map(p => p.d)) : { r: null, p: null }; };
   const comDia = abertos.map(p => ({ ...p, d: doDia(p) }));
-  // vendidas por completo no pregão de hoje: ficam na tabela do Resumo e no "Hoje" só nesse dia, com o valor da venda,
+  // vendidas no pregão de hoje (posição inteira ou só uma parte): ficam na tabela do Resumo e no "Hoje" só nesse dia, com o valor da venda,
   // para o resultado do dia contar o que elas renderam até a venda; no dia seguinte saem (ficam em Resultados)
-  const vendHoje = ciclosEncerrados(db.ops).filter(p => p.fim === dataPregao() && !abertos.some(a => a.ticker === p.ticker))
-    .map(p => { const v = { ...p, valor: p.vendido, investido: p.custoVendido, vendidaHoje: true, classe: p.classe || (ehB3(p.ticker) ? 'A' : 'F') };
+  const vendHoje = Object.entries(vendasEntre(vendas.filter(e => e.data >= dataPregao()), ''))
+    .map(([ticker, x]) => { const v = { ticker, valor: x.vendido, investido: x.custo, qtdVendida: x.qtd, lucro: x.vendido - x.custo, pct: (x.vendido - x.custo) / x.custo,
+        vendidaHoje: posicaoDe[ticker] > 0 ? 'parcial hoje' : 'vendida hoje', classe: classeDe[ticker] };
       return { ...v, d: doDia(v) }; });
   // linha Total do Resumo: R$ somados; % da carteira inteira (não a soma dos %), igual ao topo do app
   const { p: hojeP } = totDia([...comDia, ...vendHoje]);
@@ -1612,14 +1618,14 @@ function render() {
   const { r: tHojeR, p: tHojeP } = totDia([...tab, ...tabV]), comLucro = [...tab, ...tabV].filter(p => p.valor != null);
   const tInv = comLucro.reduce((s, p) => s + p.investido, 0), tLucro = comLucro.reduce((s, p) => s + p.lucro, 0), tLucroP = tInv ? tLucro / tInv : null;
   const qtdR = p => p.vendidaHoje ? p.qtdVendida : p.qtd; // vendida hoje: quantas foram vendidas
-  const rot = (p, i) => p.vendidaHoje ? `${p.ticker} (vendida hoje)` : `${i + 1}º ${p.ticker}`;
+  const rot = (p, i) => p.vendidaHoje ? `${p.ticker} (${p.vendidaHoje})` : `${i + 1}º ${p.ticker}`;
   tabelas.resumo = !tab.length && !tabV.length ? null : [['Ativo', 'Qtd', 'Hoje %', 'Hoje R$', 'Lucro R$', 'Lucro %'],
     ...[...tab, ...tabV].map((p, i) => [rot(p, i), qtdR(p), xP(p.d.p), xR(p.d.r), xR(p.lucro), xP(p.pct)]),
     ['Total', '', xP(tHojeP), xR(tHojeR), xR(tLucro), xP(tLucroP)]];
   // aba Resumo: uma linha por ativo, na mesma ordem (ranking) da Carteira; as vendidas hoje no fim, marcadas
   $('tResumo').innerHTML = !tab.length && !tabV.length ? '<tr><td class="mut">Nenhum ativo.</td></tr>' :
     '<tr><th>Ativo</th><th>Qtd</th><th>Hoje %</th><th>Hoje R$</th><th>Lucro R$ e %</th></tr>' +
-    [...tab, ...tabV].map((p, i) => `<tr${p.vendidaHoje ? ' class="vendHoje"' : ''}><td data-ativo="${esc(p.ticker)}"><b title="${esc(p.ticker)}${p.vendidaHoje ? ' – vendida hoje' : ''}" style="white-space:nowrap">${p.vendidaHoje ? '' : i + 1 + 'º '}${logo(p.ticker)}<span class="tkN">${esc(p.ticker)}</span></b>${p.vendidaHoje ? '<br><small class="tag">vendida hoje</small>' : ''}</td>
+    [...tab, ...tabV].map((p, i) => `<tr${p.vendidaHoje ? ' class="vendHoje"' : ''}><td data-ativo="${esc(p.ticker)}"><b title="${esc(p.ticker)}${p.vendidaHoje ? ' – ' + p.vendidaHoje : ''}" style="white-space:nowrap">${p.vendidaHoje ? '' : i + 1 + 'º '}${logo(p.ticker)}<span class="tkN">${esc(p.ticker)}</span></b>${p.vendidaHoje ? `<br><small class="tag">${p.vendidaHoje}</small>` : ''}</td>
       <td>${qtdR(p).toLocaleString('pt-BR')}</td><td class="${cor(p.d.p)}">${pct(p.d.p)}</td><td class="${cor(p.d.r)}">${ocN(p.d.r)}</td>
       <td class="${cor(p.lucro)}"><b>${ocN(p.lucro)}</b> <small>${pct(p.pct)}</small></td></tr>`).join('') +
     `<tr class="soma"><th>Total</th><td></td><th class="${cor(tHojeP)}">${pct(tHojeP)}</th><th class="${cor(tHojeR)}">${ocN(tHojeR)}</th>
@@ -1748,13 +1754,14 @@ function render() {
 function renderMensal() {
   // "Ativos Abertos": só os ativos com posição aberta hoje e só a partir da compra que abriu essa posição (um ativo
   // vendido e recomprado não traz os meses nem o resultado da posição antiga)
+  const hist = historico();
   let ms;
   if ($('mAbertos').checked) {
     const ini = inicioCiclo(db.ops), vale = (t, d) => ini[t] && d >= ini[t];
-    const h = db.historico.map(s => ({ data: s.data, v: Object.fromEntries(Object.entries(s.v).filter(([t]) => vale(t, s.data))) }))
+    const h = hist.map(s => ({ data: s.data, v: Object.fromEntries(Object.entries(s.v).filter(([t]) => vale(t, s.data))) }))
       .filter(s => Object.keys(s.v).length);
     ms = mensal(h, db.ops.filter(o => vale(o.ticker, o.data)));
-  } else ms = mensal(db.historico, db.ops);
+  } else ms = mensal(hist, db.ops);
   const tks = [...new Set(ms.flatMap(m => Object.keys(m.linhas)))].sort();
   const cols = comboAtivos('m', tks);
   const ini = $('mIni').value, fim = $('mFim').value;
@@ -1813,49 +1820,50 @@ function ligaRolagem(box) {
 // Resultados: gráfico de barras, com filtros próprios; barra para cima = lucro, para baixo = prejuízo
 function renderBarras() {
   const classeDe = p => p.classe || (ehB3(p.ticker) ? 'A' : 'F');
-  const enc = ciclosEncerrados(db.ops).filter(p => !$('bAcoes').checked || classeDe(p) === 'A');
+  const enc = vendasPorMes(db.ops).filter(p => !$('bAcoes').checked || classeDe(p) === 'A');
   const cols = comboAtivos('b', [...new Set(enc.map(p => p.ticker))].sort());
   const meses = [...new Set(enc.map(p => p.fim.slice(0, 7)))].sort();
   const ini = $('bIni').value, fim = $('bFim').value;
   $('bIni').innerHTML = opcao('', 'Todos os meses', !ini) + meses.map(m => opcao(m, nomeMes(m), m === ini)).join('');
   $('bFim').innerHTML = opcao('', 'Todos os meses', !fim) + meses.map(m => opcao(m, nomeMes(m), m === fim)).join('');
   const dados = lucroPorAtivo(enc.filter(p => cols.includes(p.ticker)), ini, fim);
-  $('bTitulo').textContent = 'Lucro por ativo encerrado (R$)' + ($('bAcoes').checked ? ' – só ações' : '');
+  $('bTitulo').textContent = 'Lucro das vendas por ativo (R$)' + ($('bAcoes').checked ? ' – só ações' : '');
   tabelas.lucroAtivo = !dados.length ? null : [['Ativo', 'Lucro R$'], ...dados.map(d => [d.ticker, xR(d.lucro)]), ['Total', xR(dados.reduce((x, d) => x + d.lucro, 0))]];
   graficosPdf.lucroAtivo = { titulo: $('bTitulo').textContent, tipo: 'barra', rotulos: dados.map(d => d.ticker), series: [{ vals: dados.map(d => d.lucro) }],
     fmtY: v => Math.round(v).toLocaleString('pt-BR') };
-  if (!dados.length) { $('bGrafico').innerHTML = `<p class="mut">${db.ops.length && meses.length ? 'Nenhum ativo encerrado com esses filtros.' : 'Nenhum ativo encerrado ainda.'}</p>`; return; }
+  if (!dados.length) { $('bGrafico').innerHTML = `<p class="mut">${db.ops.length && meses.length ? 'Nenhuma venda com esses filtros.' : 'Nenhuma venda ainda.'}</p>`; return; }
   const inteiro = v => mostrarValores ? Math.round(v).toLocaleString('pt-BR') : '•••'; // segue o olhinho
   graficoBarras($('bGrafico'), dados.map(d => ({ ticker: d.ticker, v: d.lucro, rotulo: inteiro(d.lucro), titulo: ocR(d.lucro) })), inteiro);
 }
 // Resultados → Lucro de cada ativo (tabelaLucro em calc.js): abertos primeiro, depois encerrados somados por ativo
 function renderTabelaLucro() {
   const so = $('tlFiltro').value === 'abertos';
-  const T = tabelaLucro(ciclosEncerrados(db.ops), posicoes(db.ops, db.precos).filter(p => !p.encerrado), so);
+  const T = tabelaLucro(vendasPorMes(db.ops), posicoes(db.ops, db.precos).filter(p => !p.encerrado), so);
   tabelas.lucroTabela = !T.linhas.length ? null : [['Ativo', 'Situação', 'Lucro R$', 'Lucro %'],
-    ...T.linhas.map(l => [l.ticker, l.aberto ? 'Em aberto' : 'Encerrado', xR(l.lucro), xP(l.pct)]), ['Total', '', xR(T.total.lucro), xP(T.total.pct)]];
+    ...T.linhas.map(l => [l.ticker, l.aberto ? 'Em aberto' : l.parcial ? 'Venda parcial' : 'Encerrado', xR(l.lucro), xP(l.pct)]), ['Total', '', xR(T.total.lucro), xP(T.total.pct)]];
   $('tLucro').innerHTML = !T.linhas.length ? '<tr><td class="mut">Nenhum ativo ainda.</td></tr>' :
     '<tr><th>Ativo</th><th>Lucro R$</th><th>Lucro %</th></tr>' +
-    T.linhas.map(l => `<tr${l.aberto ? ' class="aberto"' : ''}><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:120px">${esc(l.ticker)}</b>${l.aberto ? ' <span class="tagAberto">aberto</span>' : ''}</td>
+    T.linhas.map(l => `<tr${l.aberto ? ' class="aberto"' : ''}><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:120px">${esc(l.ticker)}</b>${l.aberto ? ' <span class="tagAberto">aberto</span>' : l.parcial ? TAG_PARCIAL : ''}</td>
       <td class="${cor(l.lucro)}">${ocN(l.lucro)}</td><td class="${cor(l.pct)}">${pct(l.pct)}</td></tr>`).join('') +
     `<tr class="soma"><th>Total</th><th class="${cor(T.total.lucro)}">${ocN(T.total.lucro)}</th><th class="${cor(T.total.pct)}">${pct(T.total.pct)}</th></tr>`;
 }
 $('tlFiltro').onchange = renderTabelaLucro;
+const TAG_PARCIAL = ' <span class="tag">parcial</span>'; // venda de parte da posição (o resto continua na carteira)
 const nomeMesM = m => { const n = nomeMes(m); return n[0].toUpperCase() + n.slice(1); }; // '2026-12' → 'Dez. de 26'
 // Lucro Mensal: um mês por linha; tocar no mês abre a tela dele com os ativos (desliza, seta ‹ e voltar do Android)
 function renderLucroMensal() {
-  const ciclos = ciclosEncerrados(db.ops), ms = lucroMensal(ciclos), t = tabelaLucro(ciclos, [], false).total;
+  const ciclos = vendasPorMes(db.ops), ms = lucroMensal(ciclos), t = tabelaLucro(ciclos, [], false).total;
   tabelas.lucroMensal = !ms.length ? null : [['Mês', 'Lucro R$', 'Lucro %'], ...ms.map(m => [nomeMesM(m.mes), xR(m.total.lucro), xP(m.total.pct)]), ['Total', xR(t.lucro), xP(t.pct)]];
-  $('tLucroMes').innerHTML = !ms.length ? '<tr><td class="mut">Nenhum ativo encerrado ainda.</td></tr>' :
+  $('tLucroMes').innerHTML = !ms.length ? '<tr><td class="mut">Nenhuma venda ainda.</td></tr>' :
     '<tr><th>Mês</th><th>Lucro R$</th><th>Lucro %</th></tr>' +
     ms.map(m => `<tr data-mes="${m.mes}"><td><b>${nomeMesM(m.mes)}</b> <span class="mut">›</span></td><td class="${cor(m.total.lucro)}">${ocN(m.total.lucro)}</td><td class="${cor(m.total.pct)}">${pct(m.total.pct)}</td></tr>`).join('') +
     `<tr class="soma"><th>Total</th><th class="${cor(t.lucro)}">${ocN(t.lucro)}</th><th class="${cor(t.pct)}">${pct(t.pct)}</th></tr>`;
 }
 function mesLucroDesenha(mes) {
-  const m = lucroMensal(ciclosEncerrados(db.ops)).find(x => x.mes === mes) || { linhas: [], total: {} };
+  const m = lucroMensal(vendasPorMes(db.ops)).find(x => x.mes === mes) || { linhas: [], total: {} };
   $('mlTitulo').textContent = 'Lucro – ' + nomeMesM(mes);
   $('mlAtivos').innerHTML = '<tr><th>Ativo</th><th>Lucro %</th><th>Lucro R$</th></tr>' +
-    m.linhas.map(l => `<tr><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:150px">${esc(l.ticker)}</b></td><td class="${cor(l.pct)}">${pct(l.pct)}</td><td class="${cor(l.lucro)}">${ocN(l.lucro)}</td></tr>`).join('') +
+    m.linhas.map(l => `<tr><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:150px">${esc(l.ticker)}</b>${l.parcial ? TAG_PARCIAL : ''}</td><td class="${cor(l.pct)}">${pct(l.pct)}</td><td class="${cor(l.lucro)}">${ocN(l.lucro)}</td></tr>`).join('') +
     `<tr class="soma"><th>Total</th><th class="${cor(m.total.pct)}">${pct(m.total.pct)}</th><th class="${cor(m.total.lucro)}">${ocN(m.total.lucro)}</th></tr>`;
 }
 $('tLucroMes').addEventListener('click', e => {
@@ -1950,8 +1958,8 @@ $('tIR').addEventListener('click', e => {
   otimIRConsulta(mes);
 });
 function renderResultados() {
-  // cada posição encerrada (ativo vendido e recomprado mostra a posição antiga; a carteira não muda)
-  const enc = ciclosEncerrados(db.ops).map(p => ({ ...p, classe: p.classe || (ehB3(p.ticker) ? 'A' : 'F') })).sort((a, b) => b.fim.localeCompare(a.fim));
+  // cada venda, por posição e mês, inclusive a parcial (ativo vendido e recomprado mostra a posição antiga; a carteira não muda)
+  const enc = vendasPorMes(db.ops).map(p => ({ ...p, classe: p.classe || (ehB3(p.ticker) ? 'A' : 'F') })).sort((a, b) => b.fim.localeCompare(a.fim));
   const cols = comboAtivos('r', [...new Set(enc.map(p => p.ticker))].sort());
   const meses = [...new Set(enc.map(p => p.fim.slice(0, 7)))].sort();
   const ini = $('rIni').value, fim = $('rFim').value;
@@ -1976,7 +1984,7 @@ function renderResultados() {
     tabelas.resultados = !lista.length ? null : [
       ['Ativo', 'Data da compra', 'Data da venda', 'Preço unitário de compra', 'Total de compra', 'Preço unitário de venda', 'Total de venda',
         'Lucro / prejuízo R$', 'Lucro / prejuízo %', 'IR a pagar', 'Lucro líquido'],
-      ...lista.map(p => [p.ticker, dt(p.inicio), dt(p.fim), xR(p.custoVendido / p.qtdVendida), xR(p.custoVendido), xR(p.vendido / p.qtdVendida), xR(p.vendido),
+      ...lista.map(p => [p.ticker + (p.parcial ? ' (venda parcial)' : ''), dt(p.inicio), dt(p.fim), xR(p.custoVendido / p.qtdVendida), xR(p.custoVendido), xR(p.vendido / p.qtdVendida), xR(p.vendido),
         xR(p.lucro), xP(p.pct), p.ir == null ? 'retido na fonte' : xR(p.ir), xR(liq(p))]),
       ['Total', '', '', '', '', '', '', xR(t.lucro), xP(tP), xR(t.ir), xR(t.liq)]];
     $('rLista').innerHTML = !enc.length ? '<p class="mut">Nenhum ativo encerrado ainda.</p>' :
@@ -1984,7 +1992,7 @@ function renderResultados() {
       `<div class="card rolagem"><table class="compacto espacado" id="tResResumido">
         <tr><th>Ativo</th><th>Compra</th><th>Venda</th><th>Unit. compra R$</th><th>Total compra R$</th><th>Unit. venda R$</th><th>Total venda R$</th>
           <th>Lucro R$</th><th>Lucro %</th><th>IR R$</th><th>Líquido R$</th></tr>` +
-      lista.map(p => `<tr><td><b style="white-space:nowrap" title="${esc(p.ticker)}">${logo(p.ticker)}<span class="tkN">${esc(p.ticker)}</span></b></td><td>${curta(p.inicio)}</td><td>${curta(p.fim)}</td>
+      lista.map(p => `<tr><td><b style="white-space:nowrap" title="${esc(p.ticker)}">${logo(p.ticker)}<span class="tkN">${esc(p.ticker)}</span></b>${p.parcial ? '<br><small class="tag">parcial</small>' : ''}</td><td>${curta(p.inicio)}</td><td>${curta(p.fim)}</td>
         <td>${reais(p.custoVendido / p.qtdVendida)}</td><td>${ocN(p.custoVendido)}</td><td>${reais(p.vendido / p.qtdVendida)}</td><td>${ocN(p.vendido)}</td>
         <td class="${cor(p.lucro)}">${ocN(p.lucro)}</td><td class="${cor(p.pct)}">${pct(p.pct)}</td><td>${irTxt(p)}</td>
         <td class="${cor(liq(p))}"><b>${ocN(liq(p))}</b></td></tr>`).join('') +
@@ -1996,7 +2004,7 @@ function renderResultados() {
   tabelas.resultados = !lista.length ? null : [
     ['Ativo', 'Nome', 'Tipo', 'Data da compra', 'Encerrado em', 'Total de compra', 'Preço médio de compra', 'Total de venda',
       'Preço médio de venda', 'Lucro / prejuízo R$', 'Lucro / prejuízo %', 'IR a pagar', 'Lucro líquido'],
-    ...lista.map(p => [p.ticker, db.nomes[p.ticker] ? nomeCurto(db.nomes[p.ticker]) : '', NOME_CLASSE[p.classe], dt(p.inicio), dt(p.fim),
+    ...lista.map(p => [p.ticker + (p.parcial ? ' (venda parcial)' : ''), db.nomes[p.ticker] ? nomeCurto(db.nomes[p.ticker]) : '', NOME_CLASSE[p.classe], dt(p.inicio), dt(p.fim),
       xR(p.custoVendido), xR(p.custoVendido / p.qtdVendida), xR(p.vendido), xR(p.vendido / p.qtdVendida),
       xR(p.lucro), xP(p.pct), p.ir == null ? 'retido na fonte' : xR(p.ir), xR(liq(p))]),
     ['Total', '', '', '', '', xR(t.compra), '', xR(t.venda), '', xR(t.lucro), xP(t.compra ? t.lucro / t.compra : null), xR(t.ir), xR(t.liq)]];
@@ -2005,10 +2013,11 @@ function renderResultados() {
     lista.map(p => `<div class="card">
       <div class="topo"><span class="tk">${logo(p.ticker)}${esc(p.ticker)}</span>
         ${db.nomes[p.ticker] ? `<span class="nome">${esc(nomeCurto(db.nomes[p.ticker]))}</span>` : ''}
-        <span class="tag">${NOME_CLASSE[p.classe]}</span></div>
+        <span class="tag">${NOME_CLASSE[p.classe]}</span>${p.parcial ? '<span class="tag">parcial</span>' : ''}</div>
       <div class="grid">
         ${linha('Data da compra', dt(p.inicio))}
-        ${linha('Encerrado em', dt(p.fim))}
+        ${linha(p.parcial ? 'Venda parcial em' : 'Encerrado em', dt(p.fim))}
+        ${linha('Qtd vendida', p.qtdVendida.toLocaleString('pt-BR'))}
         ${linha('Total de compra', ocR(p.custoVendido))}
         ${linha('Preço médio de compra', brl(p.custoVendido / p.qtdVendida))}
         ${linha('Total de venda', ocR(p.vendido))}
@@ -2018,7 +2027,7 @@ function renderResultados() {
         ${linha('IR a pagar', p.ir == null ? 'retido na fonte' : ocR(p.ir))}
         ${linha('Lucro líquido', `<b>${ocR(liq(p))}</b>`, cor(liq(p)))}
       </div></div>`).join('') +
-    `<div class="card total"><b>Total (${lista.length} ${lista.length === 1 ? 'ativo' : 'ativos'})</b>
+    `<div class="card total"><b>Total (${lista.length} ${lista.length === 1 ? 'venda' : 'vendas'})</b>
       <div class="grid">
         ${linha('Total de compra', ocR(t.compra))}
         ${linha('Total de venda', ocR(t.venda))}
@@ -2036,7 +2045,7 @@ function renderGraficos() { grafico('g', false); grafico('e', true); grafico('v'
 // p: 'g' = rentabilidade da carteira, 'e' = rentabilidade dos encerrados, 'v' = valor em R$ de cada posição (por dia)
 function grafico(p, encerrados) {
   const valor = p === 'v';
-  const h = [...db.historico].sort((a, b) => a.data.localeCompare(b.data));
+  const h = historico().sort((a, b) => a.data.localeCompare(b.data));
   // encerrados: data da venda final de cada um; os registros depois dela (que repetem o resultado até o fim do mês) ficam de fora
   const fimDe = Object.fromEntries(posicoes(db.ops, {}).filter(x => x.encerrado).map(x => [x.ticker, x.fim]));
   // valor: o ativo conta no dia se ainda tinha quantidade, ou se foi vendido nele (o registro guarda o valor da venda), como no Diário
@@ -2077,10 +2086,10 @@ function grafico(p, encerrados) {
     for (const e of vendas) if (e.data <= s.data && acao(e.ticker)) { luc += e.realizado; base += e.custo; }
     return base ? luc / base : null;
   };
-  // valor: preço unitário do dia = valor da posição ÷ quantidade (no dia da venda final, ÷ quantidade vendida nesse dia);
+  // valor: preço unitário do dia = valor da posição ÷ quantidade (no dia da venda final, o preço da venda);
   // sempre uma linha por ativo, nunca somadas; a partir do 9º, as cores repetem com a linha tracejada
-  const qtdDia = (t, d) => qtdEm(db.ops, t, d) || db.ops.filter(o => o.ticker === t && o.data === d && o.tipo === 'V').reduce((a, o) => a + o.qtd, 0);
-  const precoDia = (s, t) => { const q = tem(s, t) && qtdDia(t, s.data); return q ? s.v[t][0] / q : null; };
+  const precoDia = (s, t) => { if (!tem(s, t)) return null;
+    const q = qtdEm(db.ops, t, s.data), x = q ? null : vendasEntre(vendas.filter(e => e.data === s.data), '')[t]; return q ? s.v[t][0] / q : x ? x.vendido / x.qtd : null; };
   // maior e menor preço de cada ativo em todo o histórico (a última vez, se repetir): ponto verde e vermelho sobre a linha
   const recorde = t => { let alto = null, baixo = null;
     for (const s of h) { const v = precoDia(s, t); if (v == null) continue;
@@ -2191,8 +2200,12 @@ function renderDiario() {
   // depois da venda que zerou a posição, o registro do dia ainda guarda o resultado da venda (para o Mensal);
   // no Diário o ativo fica em branco e fora das somas a partir do dia seguinte à venda
   const vivo = (t, d) => qtdEm(db.ops, t, d) > 0 || db.ops.some(o => o.ticker === t && o.data === d) || !db.ops.some(o => o.ticker === t);
-  const h = [...db.historico].sort((a, b) => a.data.localeCompare(b.data))
-    .map(s => ({ ...s, v: Object.fromEntries(Object.entries(s.v).filter(([t]) => vivo(t, s.data))) }));
+  // no dia da venda final vale só o vendido nesse dia (o registro soma também as vendas antigas do mesmo ativo)
+  const vendas = realizados(db.ops);
+  const h = historico().sort((a, b) => a.data.localeCompare(b.data))
+    .map(s => { const vd = vendasEntre(vendas.filter(e => e.data === s.data), '');
+      return { ...s, v: Object.fromEntries(Object.entries(s.v).filter(([t]) => vivo(t, s.data))
+        .map(([t, x]) => [t, vd[t] && !qtdEm(db.ops, t, s.data) ? [vd[t].vendido, vd[t].custo] : x])) }; });
   // ordem das colunas (e da caixa de ativos): primeiro os ativos em aberto, depois os demais; cada grupo em ordem
   // alfabética. Calculada a cada desenho a partir dos lançamentos: comprar ou vender já muda a ordem
   const aberto = new Set(posicoes(db.ops, {}).filter(p => !p.encerrado).map(p => p.ticker));
@@ -2207,8 +2220,11 @@ function renderDiario() {
     const vs = cols.map(t => s.v[t]).filter(Boolean);
     const valor = vs.reduce((x, [v]) => x + v, 0), inv = vs.reduce((x, [, i]) => x + i, 0), lucro = valor - inv;
     // Dia R$ e Dia % só do que está aplicado (sem o não aplicado): por ativo, sobre o dia anterior registrado
-    const dia = vs.length && antes ? resultadoDia(Object.fromEntries(cols.filter(t => s.v[t]).map(t => [t, s.v[t]])),
-      antes.v, t => qtdEm(db.ops, t, antes.data) > 0, t => qtdEm(db.ops, t, s.data) === 0) : null; // zerado no dia = vendido nele
+    // o que foi vendido desde esse dia (tudo ou uma parte) entra junto com o que ficou
+    const vd = antes ? vendasEntre(vendas, antes.data, s.data) : {};
+    const comVenda = t => { const x = s.v[t] && qtdEm(db.ops, t, s.data) ? s.v[t] : [0, 0], y = vd[t]; return y ? [x[0] + y.vendido, x[1] + y.custo] : s.v[t]; };
+    const dia = vs.length && antes ? resultadoDia(Object.fromEntries(cols.filter(t => s.v[t] || vd[t]).map(t => [t, comVenda(t)])),
+      antes.v, t => qtdEm(db.ops, t, antes.data) > 0, t => vd[t]?.vendido || 0) : null;
     const noDia = dia ? dia.r : null, pDia = dia ? dia.p : null;
     if (vs.length) antes = s;
     return { s, i, vs, valor, lucro, p: inv ? lucro / inv : null, noDia, pDia };
@@ -2254,6 +2270,7 @@ document.addEventListener('click', e => document.querySelectorAll('.combo').forE
 // A data é a do pregão das cotações (vinda do brapi), não a do celular: atualizar no fim de semana
 // ou na manhã seguinte regrava o fechamento do último pregão em vez de criar um dia novo.
 const dataPregao = () => db.dataPregao || hoje();
+const historico = () => [...historicoCerto(db.historico, db.ops)]; // para ler; db.historico só para gravar
 function registrarDia() {
   const d = dataPregao(), mes = d.slice(0, 7), v = {};
   posicoes(db.ops, db.precos).forEach(p => {
@@ -3111,13 +3128,13 @@ function renderCompar() {
   const seta = v => v > 0 ? '<small> ▲</small>' : v < 0 ? '<small> ▼</small>' : '';
   const dif = e => { const a = atual(e.ticker), d = a == null ? null : a - e.preco; return [a, d, d == null ? null : d / e.preco]; };
   tabelas.compar = !vis.length ? null : [['Encerramento', 'Ativo', 'Unitário no encerramento R$', 'Atual R$', 'Dif. R$', 'Dif. %'],
-    ...vis.map(e => { const [a, d, p] = dif(e); return [e.data.split('-').reverse().join('/'), e.ticker, xR(e.preco), xR(a), xR(d), xP(p)]; })];
+    ...vis.map(e => { const [a, d, p] = dif(e); return [e.data.split('-').reverse().join('/'), e.ticker + (e.parcial ? ' (venda parcial)' : ''), xR(e.preco), xR(a), xR(d), xP(p)]; })];
   $('tCompar').innerHTML = !lista.length ? '<tr><td class="mut">Nenhum ativo encerrado ainda.</td></tr>' :
     !vis.length ? '<tr><td class="mut">Nenhum encerramento nesse filtro.</td></tr>' :
     '<tr><th>Encerr.</th><th>Ativo</th><th>Unit. enc.<br>R$</th><th>Atual R$</th><th>Dif. R$</th><th>Dif. %</th></tr>' +
     vis.map(e => {
       const [a, d, p] = dif(e);
-      return `<tr><td>${e.data.slice(8)}/${e.data.slice(5, 7)}/${e.data.slice(2, 4)}</td><td style="white-space:nowrap" title="${esc(e.ticker)}">${logo(e.ticker)}<b class="tkN" style="max-width:52px">${esc(e.ticker)}</b></td>
+      return `<tr><td>${e.data.slice(8)}/${e.data.slice(5, 7)}/${e.data.slice(2, 4)}</td><td style="white-space:nowrap" title="${esc(e.ticker)}">${logo(e.ticker)}<b class="tkN" style="max-width:52px">${esc(e.ticker)}</b>${e.parcial ? '<br><small class="tag">parcial</small>' : ''}</td>
         <td>${reais(e.preco)}</td><td>${reais(a)}</td><td class="${cor(d)}">${reais(d)}${seta(d)}</td><td class="${cor(p)}">${pct(p)}${seta(p)}</td></tr>`;
     }).join('');
 }
