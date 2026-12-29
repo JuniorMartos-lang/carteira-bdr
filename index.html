@@ -241,7 +241,7 @@ label.check:has(input:disabled) { opacity:.5; }
 .tagMes { background:#15803d; margin-left:4px; } .tagMes.abertoMes { background:#6b7280; } /* botão do tamanho da etiqueta, na mesma linha; ::after aumenta a área de toque */
 #tIR { font-size:13px; } #tIR .tagAberto { font-size:.72em; padding:1px 5px; margin-left:2px; } #tIR td, #tIR th { padding-left:2px; padding-right:2px; }
 #irOtimizar { position:relative; width:auto; min-height:0; margin:0; line-height:inherit; border:0; box-shadow:none; } #irOtimizar::after { content:''; position:absolute; inset:-12px -4px; }
-#tLucroMes td, #mlAtivos td, #tIR td, #tab-otimIR td { padding:10px 4px; } #tLucroMes tr[data-mes] { cursor:pointer; }
+#tLucroMes td, #mlAtivos td, #tIR td, #tab-otimIR td { padding:10px 4px; } :is(#tLucroMes, #tMensal) tr[data-mes] { cursor:pointer; }
 #vSvg .recorde { stroke:var(--card); stroke-width:1.5; }
 /* legenda das bolinhas do gráfico Preço dos ativos: abaixo do título, no canto direito */
 .marcasV { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 10px; font-size:11px; color:var(--mut); margin-top:4px; }
@@ -705,7 +705,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
         <label class="check"><input type="checkbox" id="mAbertos"> Ativos Abertos</label>
         <button type="button" class="info" style="margin-top:10px" aria-expanded="false" aria-controls="mResInfo" aria-label="O que são Resumido e Ativos Abertos">i</button></div>
       <div id="mResInfo" class="ajuda" hidden>
-        <b>Resumido</b>: a tabela mostra só <b>Mês, Total % e Lucro R$</b>, sem as colunas de cada ativo. Os totais continuam somando só os ativos escolhidos no filtro.<br>
+        <b>Resumido</b>: a tabela mostra só <b>Mês, Total % e Lucro R$</b>, sem as colunas de cada ativo. Toque no mês para ver o lucro de cada ativo que forma o valor dele. Os totais continuam somando só os ativos escolhidos no filtro.<br>
         <b>Ativos Abertos</b>: mostra só os ativos que você tem hoje na carteira (posição aberta), tanto na tabela completa quanto no Resumido; os totais e a linha Soma passam a considerar só esses ativos, e a caixa Ativos lista só eles. Um ativo vendido por completo e comprado de novo conta só a partir da nova compra: os meses e o resultado da posição antiga ficam de fora. Se você vendeu só uma parte, o lucro ou prejuízo dessa venda entra no mês dela.<br>
         O "Exportar para Excel" segue o que está na tela.
       </div>
@@ -948,7 +948,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
   <section id="tab-mesLucro" hidden>
     <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="mlTitulo"></span></b></div>
     <div class="card" style="padding:6px 8px"><table class="compacto" id="mlAtivos" style="width:100%"></table></div>
-    <p class="mut">Ativos vendidos neste mês (parcial: só uma parte), do maior para o menor lucro em R$. Lucro antes do IR.</p>
+    <p class="mut" id="mlNota">Ativos vendidos neste mês (parcial: só uma parte), do maior para o menor lucro em R$. Lucro antes do IR.</p>
   </section>
 
   <section id="tab-dash" hidden>
@@ -1032,7 +1032,7 @@ button.ajSeta { flex:none; width:40px; height:40px; padding:0; background:none; 
       <button type="button" class="ajItem" data-aj="notas"><span class="ajNomeI"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Anotações</span><span aria-hidden="true">›</span></button>
     </div>
     <!-- versão: MAIOR.MÉDIO.MENOR (ver CLAUDE.md); atualizar a cada publicação -->
-    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.43.1 · 28/12/2026</p>
+    <p class="mut" style="text-align:center; font-size:12px; margin-top:24px">Carteira BDR · versão 1.44.0 · 29/12/2026</p>
     </div>
     <div class="ajTela" id="aj-alerta" hidden>
       <div class="ajBarra"><button type="button" class="ajSeta" aria-label="Voltar">‹</button><b class="ajTit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerta Volatilidade Cabeçalho</span></b></div>
@@ -1751,6 +1751,7 @@ function render() {
   mostrarSync();
 }
 
+let mensalMes = {}; // o que forma cada mês mostrado no Mensal (com os filtros), para a tela do mês
 function renderMensal() {
   // "Ativos Abertos": só os ativos com posição aberta hoje e só a partir da compra que abriu essa posição (um ativo
   // vendido e recomprado não traz os meses nem o resultado da posição antiga)
@@ -1771,6 +1772,7 @@ function renderMensal() {
   const linhas = ms.filter(m => (!ini || m.mes >= ini) && (!fim || m.mes <= fim));
   // esconde ativo sem nenhum registro no período (ex.: já vendido); "Resumido" esconde todos (os totais continuam somando os escolhidos)
   const vis = $('mResumido').checked ? [] : cols.filter(t => linhas.some(m => m.linhas[t]));
+  const res = $('mResumido').checked; mensalMes = {};
   let somaP = 0, somaL = 0; // linha final: soma do Total % e do Lucro R$ dos meses mostrados
   const exp = [['Mês', ...vis, 'Total %', 'Lucro R$']];
   $('tMensal').innerHTML = !ms.length ? '<tr><td class="mut">Sem histórico ainda.</td></tr>' :
@@ -1778,12 +1780,13 @@ function renderMensal() {
     `<tr><th>Mês</th>${vis.map(t => `<th>${esc(t)}</th>`).join('')}<th>Total %</th><th>Lucro R$</th></tr>` +
     linhas.map(m => {
       // total só dos ativos escolhidos
-      const ls = cols.map(t => m.linhas[t]).filter(Boolean);
+      const itens = cols.filter(t => m.linhas[t]).map(t => ({ ticker: t, ...m.linhas[t] })), ls = itens;
       const lucro = ls.reduce((s, l) => s + l.lucro, 0), inv = ls.reduce((s, l) => s + l.inv, 0);
       const p = inv ? lucro / inv : null;
       somaP += p || 0; somaL += lucro;
+      mensalMes[m.mes] = { linhas: itens.sort((a, b) => b.lucro - a.lucro), total: { lucro, pct: p } };
       exp.push([nomeMes(m.mes), ...vis.map(t => xP(m.linhas[t]?.pct)), xP(p), ls.length ? xR(lucro) : '']);
-      return `<tr><td>${nomeMes(m.mes)}</td>${vis.map(t => { const l = m.linhas[t]; return `<td class="${cor(l?.pct)}">${l ? pct(l.pct) : ''}</td>`; }).join('')}` +
+      return `<tr${res && ls.length ? ` data-mes="${m.mes}"` : ''}><td>${res && ls.length ? `<b>${nomeMes(m.mes)}</b> <span class="mut">›</span>` : nomeMes(m.mes)}</td>${vis.map(t => { const l = m.linhas[t]; return `<td class="${cor(l?.pct)}">${l ? pct(l.pct) : ''}</td>`; }).join('')}` +
         `<th class="${cor(p)}">${pct(p)}</th><th class="${cor(lucro)}">${ls.length ? brl(lucro) : '—'}</th></tr>`;
     }).join('') +
     `<tr class="soma"><th>Soma</th>${vis.map(() => '<td></td>').join('')}<th class="${cor(somaP)}">${pct(somaP)}</th><th class="${cor(somaL)}">${brl(somaL)}</th></tr>`;
@@ -1859,17 +1862,27 @@ function renderLucroMensal() {
     ms.map(m => `<tr data-mes="${m.mes}"><td><b>${nomeMesM(m.mes)}</b> <span class="mut">›</span></td><td class="${cor(m.total.lucro)}">${ocN(m.total.lucro)}</td><td class="${cor(m.total.pct)}">${pct(m.total.pct)}</td></tr>`).join('') +
     `<tr class="soma"><th>Total</th><th class="${cor(t.lucro)}">${ocN(t.lucro)}</th><th class="${cor(t.pct)}">${pct(t.pct)}</th></tr>`;
 }
+// a mesma tela serve às duas abas: Resultados (vendas do mês) e Mensal → Resumido (abertos e vendidos, com os filtros de lá)
+const NOTA_VENDAS = $('mlNota').textContent;
 function mesLucroDesenha(mes) {
-  const m = lucroMensal(vendasPorMes(db.ops)).find(x => x.mes === mes) || { linhas: [], total: {} };
-  $('mlTitulo').textContent = 'Lucro – ' + nomeMesM(mes);
+  const doMensal = ativoBase === 'mensal', vN = doMensal ? reais : ocN; // o Mensal não segue o olhinho
+  const m = (doMensal ? mensalMes[mes] : lucroMensal(vendasPorMes(db.ops)).find(x => x.mes === mes)) || { linhas: [], total: {} };
+  $('mlTitulo').textContent = (doMensal ? 'Mensal – ' : 'Lucro – ') + nomeMesM(mes);
+  $('mlNota').textContent = doMensal ? 'Quanto cada ativo rendeu neste mês, do maior para o menor em R$: a variação dos que estavam na carteira e o resultado das vendas. O % de cada ativo é sobre o valor investido nele. O Total é o mesmo da aba Mensal, com os filtros escolhidos lá.' : NOTA_VENDAS;
   $('mlAtivos').innerHTML = '<tr><th>Ativo</th><th>Lucro %</th><th>Lucro R$</th></tr>' +
-    m.linhas.map(l => `<tr><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:150px">${esc(l.ticker)}</b>${l.parcial ? TAG_PARCIAL : ''}</td><td class="${cor(l.pct)}">${pct(l.pct)}</td><td class="${cor(l.lucro)}">${ocN(l.lucro)}</td></tr>`).join('') +
-    `<tr class="soma"><th>Total</th><th class="${cor(m.total.pct)}">${pct(m.total.pct)}</th><th class="${cor(m.total.lucro)}">${ocN(m.total.lucro)}</th></tr>`;
+    m.linhas.map(l => `<tr><td style="white-space:nowrap">${logo(l.ticker)}<b class="tkN" style="max-width:150px">${esc(l.ticker)}</b>${l.parcial ? TAG_PARCIAL : ''}</td><td class="${cor(l.pct)}">${pct(l.pct)}</td><td class="${cor(l.lucro)}">${vN(l.lucro)}</td></tr>`).join('') +
+    `<tr class="soma"><th>Total</th><th class="${cor(m.total.pct)}">${pct(m.total.pct)}</th><th class="${cor(m.total.lucro)}">${vN(m.total.lucro)}</th></tr>`;
 }
 $('tLucroMes').addEventListener('click', e => {
   const mes = e.target.closest('tr[data-mes]')?.dataset.mes; if (!mes) return;
   ativoScroll = scrollY; ativoBase = 'result'; ativoTela = 'mesLucro';
   history.pushState({ ativo: mes, base: 'result', tela: 'mesLucro' }, '');
+  ativoMostra(mes, 'ajDeDir'); scrollTo(0, 0);
+});
+$('tMensal').addEventListener('click', e => {
+  const mes = e.target.closest('tr[data-mes]')?.dataset.mes; if (!mes) return;
+  ativoScroll = scrollY; ativoBase = 'mensal'; ativoTela = 'mesLucro';
+  history.pushState({ ativo: mes, base: 'mensal', tela: 'mesLucro' }, '');
   ativoMostra(mes, 'ajDeDir'); scrollTo(0, 0);
 });
 // Otimizador Imposto Renda: IR por mês; no mês corrente, o botão abre a tela com quantas ações vender para zerar o IR
